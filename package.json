@@ -1,7 +1,7 @@
 {
   "version": "2.38.2",
   "name": "@dotenvx/dotenvx",
-  "description": "a secure dotenv–from the creator of `dotenv`",
+  "description": "the secure dotenv–from the creator of `dotenv`",
   "author": "@motdotla",
   "keywords": [
     "dotenv",

@@ -1,6 +1,6 @@
 [![dotenvx](https://dotenvx.com/banner.png?v2)](https://dotenvx.com)
 
-*A secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
+*The secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
 
 * Encrypt
 * Commit
