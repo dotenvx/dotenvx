@@ -45,8 +45,6 @@ jobs:
           persist-credentials: false
       - name: Check reporting, timing, and executable cache eviction
         run: python3 -m unittest discover -s scripts -p test_cli_performance.py
-      - name: Smoke test the published CLI
-        run: python3 scripts/cli_performance.py --smoke --output cli-performance-smoke-results
       - name: Measure the published CLI and generate the table
         run: python3 scripts/cli_performance.py
       - name: Upload table, metadata, and raw samples
@@ -54,7 +52,5 @@ jobs:
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: ${{ env.CLI_PERFORMANCE_ARTIFACT }}
-          path: |
-            cli-performance-results/
-            cli-performance-smoke-results/
+          path: cli-performance-results/
           if-no-files-found: warn

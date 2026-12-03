@@ -10,8 +10,8 @@ import unittest
 from unittest.mock import Mock, patch
 
 from cli_performance import (LinuxBinaryCache, benchmark, installer_version,
-                       measure, median_ms, render_report, validate_version,
-                       verify_values)
+                             measure, median_ms, render_report, validate_version,
+                             verify_values)
 
 
 class CliPerformanceTests(unittest.TestCase):
