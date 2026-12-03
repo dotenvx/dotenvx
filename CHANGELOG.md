@@ -1,5 +1,18 @@
 # Changelog
 
+## Unreleased (3.0)
+
+- Replace the JavaScript implementation with a small Node.js SDK backed by dotenvx-sdk.
+- Support CommonJS, ESM, preload entry points, and TypeScript with no runtime JavaScript dependencies.
+- Distribute the native SDK and fallback CLI through eight exact-version optional platform packages.
+
+## 3.0.0-rc3 (2026-12-03)
+
+- Add built-in ML-KEM-768/AES-256-GCM envelope support to the SDK through the shared primitives and loader, including Base64 public keys and private seeds.
+- Add `--algo mlkem768` to CLI `encrypt` and `set`. `get` and `run` detect the algorithm from the envelope, and subsequent edits preserve the existing algorithm and format.
+
+# Changelog
+
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
 ## 3.0.0-rc2
