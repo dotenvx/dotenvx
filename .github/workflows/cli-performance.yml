@@ -1,0 +1,40 @@
+name: CLI Performance
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: 'Exact published 3.x CLI version; blank uses the public installer channel (including RCs)'
+        type: string
+        default: ''
+
+permissions:
+  contents: read
+
+concurrency:
+  group: cli-performance-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  report:
+    name: CLI Performance (Linux x64)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    env:
+      CLI_PERFORMANCE_VERSION: ${{ inputs.version }}
+      CLI_PERFORMANCE_ARTIFACT: cli-performance-ubuntu-24.04
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Check reporting, timing, and executable cache eviction
+        run: python3 -m unittest discover -s scripts -p test_cli_performance.py
+      - name: Measure the published CLI and generate the table
+        run: python3 scripts/cli_performance.py
+      - name: Upload table, metadata, and raw samples
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: ${{ env.CLI_PERFORMANCE_ARTIFACT }}
+          path: cli-performance-results/
+          if-no-files-found: warn
