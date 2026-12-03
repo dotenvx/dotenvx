@@ -33,16 +33,12 @@ concurrency:
 
 jobs:
   report:
-    name: Technical specs (${{ matrix.os }})
-    runs-on: ${{ matrix.os }}
+    name: Technical specs (Linux x64)
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
-    strategy:
-      fail-fast: false
-      matrix:
-        os: [ubuntu-24.04, macos-15]
     env:
       TECHSPECS_VERSION: ${{ inputs.version }}
-      TECHSPECS_ARTIFACT: techspecs-${{ matrix.os }}
+      TECHSPECS_ARTIFACT: techspecs-ubuntu-24.04
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:

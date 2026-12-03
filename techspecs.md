@@ -2,7 +2,7 @@
 
 `.github/workflows/techspecs.yml` measures the **published default Dotenvx 3.x
 binary**, independently of `performance.yml` / `scripts/performance.cjs` and
-their stable-versus-RC comparison. It runs on Ubuntu 24.04 x64 and macOS 15 ARM64,
+their stable-versus-RC comparison. It runs only on Ubuntu 24.04 x64,
 weekly on Mondays at 16:23 UTC, manually, and when this report's own files change.
 It does not build repository source, update the website, or publish a package.
 
@@ -81,7 +81,8 @@ python3 scripts/techspecs.py --version 3.0.0-rc2
 
 Smoke runs use one warmup per warm test and three measurements per supported
 metric; cold still has no warmups. They are marked unsuitable for publishing.
-CI runs both smoke and full benchmarks on each platform.
+CI runs both smoke and full benchmarks on Ubuntu 24.04 x64 only. There is no
+macOS benchmark job.
 
 Every successful run writes `summary.md`, `technical_specs.json`, and
 `samples.json` under `techspecs-results/` (or `--output`). JSON schema version 2
@@ -92,9 +93,9 @@ samples and medians are null. The new fields are `warm_start_median_ms`,
 `cold_start_median_ms`, and `load_30_secrets_median_ms`; the former 100-variable
 and overhead fields have been removed.
 
-Actions artifacts are named `techspecs-ubuntu-24.04` and `techspecs-macos-15` and
-include both smoke and full result directories. The full-run Actions summary is
+The Actions artifact is named `techspecs-ubuntu-24.04` and includes both smoke
+and full result directories. The full-run Actions summary is
 the reference table; smoke summaries are prominently marked. Use a completed
-full run's immutable URL as evidence. Do not compare absolute timing across
-platforms as if the hardware were identical. Timings have no speed threshold;
+full run's immutable URL as evidence. Shared runners can vary even within this
+Linux image. Timings have no speed threshold;
 installation, correctness, command, and Linux eviction failures fail the job.
