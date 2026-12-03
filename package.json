@@ -51,7 +51,6 @@
   },
   "scripts": {
     "test": "node scripts/test.cjs",
-    "test:perf": "node scripts/performance.cjs",
     "testshell": "shellspec --shell /bin/bash",
     "version": "node scripts/version.cjs",
     "release:check": "npm test && npm run pack:check",
