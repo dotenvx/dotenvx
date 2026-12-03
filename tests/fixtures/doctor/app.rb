@@ -1,1 +1,0 @@
-Dotenv.load(".env")
