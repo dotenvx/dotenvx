@@ -33,23 +33,32 @@ concurrency:
 
 jobs:
   report:
-    name: Technical specs (macOS ARM64)
-    runs-on: macos-15
+    name: Technical specs (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    env:
+      TECHSPECS_VERSION: ${{ inputs.version }}
+      TECHSPECS_ARTIFACT: techspecs-${{ matrix.os }}
     steps:
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
-      - name: Check report calculations and version validation
+      - name: Check reporting, timing, and executable cache eviction
         run: python3 -m unittest discover -s scripts -p test_techspecs.py
+      - name: Smoke test the published CLI
+        run: python3 scripts/techspecs.py --smoke --output techspecs-smoke-results
       - name: Measure the published CLI and generate the table
-        env:
-          TECHSPECS_VERSION: ${{ inputs.version }}
         run: python3 scripts/techspecs.py
       - name: Upload table, metadata, and raw samples
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
-          name: techspecs-macos-arm64
-          path: techspecs-results/
+          name: ${{ env.TECHSPECS_ARTIFACT }}
+          path: |
+            techspecs-results/
+            techspecs-smoke-results/
           if-no-files-found: warn
