@@ -50,7 +50,7 @@
     "node": ">=20"
   },
   "scripts": {
-    "test": "node --test tests/*.test.cjs",
+    "test": "node scripts/test.cjs",
     "test:perf": "node scripts/performance.cjs",
     "testshell": "shellspec --shell /bin/bash",
     "version": "node scripts/version.cjs",
