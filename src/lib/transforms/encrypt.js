@@ -1,6 +1,7 @@
 const fsx = require('./../helpers/fsx')
 const path = require('path')
-const { encrypted, encrypt, scan, upsert, publickeys } = require('@dotenvx/primitives')
+const { encrypted, scan, upsert, publickeys } = require('@dotenvx/primitives')
+const { encrypt, isValidPublicKey, isDotenvPublicKey, isPlaintext, mutateSrc } = require('../helpers/cryptography')
 
 const TYPE_ENV_FILE = 'envFile'
 const SAMPLE_ENV_KIT = require('../helpers/kits/sample')
@@ -9,7 +10,6 @@ const Errors = require('../helpers/errors')
 const selectEnvs = require('../helpers/selectEnvs')
 const readStoragePolicy = require('../helpers/readStoragePolicy')
 const detectEncoding = require('./../helpers/detectEncoding')
-const { isDotenvPublicKey, isPlaintext, mutateSrc } = require('../helpers/cryptography')
 const keynames = require('../conventions/keynames')
 
 const storeKeyStorage = require('../helpers/storeKeyStorage')
@@ -77,8 +77,8 @@ async function encryptTransform (options = {}) {
         }
         const { publicKeyName } = keynames(envFilepath)
         try {
-          if (!/^(?:0[23][0-9a-f]{64}|04[0-9a-f]{128})$/i.test(options.with)) throw new Error('Invalid public key format')
-          encrypt(options.with, '') // Validate the curve point even if no values need encryption.
+          if (!isValidPublicKey(options.with)) throw new Error('Invalid public key format')
+          encrypt(options.with, '') // Validate the key even if no values need encryption.
         } catch {
           throw new Errors({ publicKeyName, publicKey: options.with }).invalidPublicKey()
         }

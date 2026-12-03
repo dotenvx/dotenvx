@@ -306,6 +306,12 @@ export interface SetOptions {
   /** Disable Bitwarden custody and secret-reference resolution. */
   noBitwarden?: boolean;
 
+  /** Generate legacy secp256k1 keys instead of post-quantum X-Wing keys. */
+  legacy?: boolean;
+
+  /** Alias for legacy. */
+  classic?: boolean;
+
 }
 
 export type SetProcessedEnv = {

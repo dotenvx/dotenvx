@@ -130,6 +130,8 @@ program.command('set')
   .option('--no-native', 'disable OS secret store features')
   .option('--no-1password', 'disable 1Password features')
   .option('--no-bitwarden', 'disable Bitwarden features')
+  .option('--legacy', 'generate legacy secp256k1 keys instead of post-quantum X-Wing keys')
+  .option('--classic', 'alias for --legacy')
   .action(function (...args) {
     this.envs = envs
     return require('./actions/set').apply(this, args)
@@ -163,6 +165,8 @@ function configureEncryptCommand (command) {
     .option('--no-native', 'disable OS secret store features')
     .option('--no-1password', 'disable 1Password features')
     .option('--no-bitwarden', 'disable Bitwarden features')
+    .option('--legacy', 'generate legacy secp256k1 keys instead of post-quantum X-Wing keys')
+    .option('--classic', 'alias for --legacy')
     .action(function (...args) {
       this.envs = envs
       return require('./actions/encrypt').apply(this, args)

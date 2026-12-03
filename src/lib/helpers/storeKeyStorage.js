@@ -2,7 +2,7 @@ const selectKeyStorage = require('./selectKeyStorage')
 const prompts = require('./prompts')
 const createSpinner = require('./createSpinner')
 const custodians = require('../custodians')
-const { keypair, encrypt } = require('@dotenvx/primitives')
+const { keypair, encrypt, isValidPublicKey } = require('./cryptography/crypto')
 const Session = require('../../db/session')
 const PostConnectionKeypair = require('../api/postConnectionKeypair')
 
@@ -21,11 +21,11 @@ async function storeKeyStorage (storage, publicKey, privateKey, options, context
       const session = new Session()
       const result = await new PostConnectionKeypair(session.hostname(), options.token || session.token(), storage, privateKeyName).run()
       const remotePublicKey = result.keypair?.public_key
-      if (typeof remotePublicKey !== 'string' || !/^(?:0[23][0-9a-f]{64}|04[0-9a-f]{128})$/i.test(remotePublicKey)) throw new Error('Invalid public key returned by Armor')
+      if (!isValidPublicKey(remotePublicKey)) throw new Error('Invalid public key returned by Armor')
       encrypt(remotePublicKey, '')
       return { storage, stored: {}, publicKey: remotePublicKey }
     }
-    if (!publicKey) ({ publicKey, privateKey } = keypair())
+    if (!publicKey) ({ publicKey, privateKey } = keypair(undefined, { legacy: Boolean(options && options.legacy) }))
     try {
       const stored = await custodians.store(storage, publicKey, privateKey, context)
       return { storage, stored, publicKey }

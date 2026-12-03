@@ -1,6 +1,7 @@
 // @ts-check
 const path = require('path')
-const { encrypted, parseSync, injectsummary, publickeys } = require('@dotenvx/primitives')
+const { encrypted, injectsummary, publickeys } = require('@dotenvx/primitives')
+const { parseSync } = require('./helpers/cryptography/pqcParse')
 
 // shared
 const { setLogLevel, setLogName, setLogVersion, logger } = require('./../shared/logger')
@@ -267,7 +268,8 @@ const set = async function (key, value, options = {}, events) {
     no1Password: options.no1Password,
     noBitwarden: options.noBitwarden,
     noCreate,
-    encrypt
+    encrypt,
+    legacy: Boolean(options.legacy || options.classic)
   })
 
   if (keysSrc) {

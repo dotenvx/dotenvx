@@ -27,12 +27,13 @@ async function encryptAction () {
 
   const noBitwarden = options.bitwarden === false || options.noBitwarden === true
   const no1Password = options['1password'] === false || options.no1Password === true
+  const legacy = Boolean(options.legacy || options.classic)
 
   let errorCount = 0
 
   // stdout - should not have a try so that exit codes can surface to stdout
   if (options.stdout) {
-    const { processedEnvs } = await encryptTransform({ with: options.with, envs, ik, ek, fk, noArmor, token: options.token, noCreate, noNative, no1Password, noBitwarden })
+    const { processedEnvs } = await encryptTransform({ with: options.with, envs, ik, ek, fk, noArmor, token: options.token, noCreate, noNative, no1Password, noBitwarden, legacy })
 
     if (spinner) spinner.stop()
     for (const processedEnv of processedEnvs) {
@@ -49,7 +50,7 @@ async function encryptAction () {
   }
 
   try {
-    const { keysSrc, processedEnvs, changedFilepaths, unchangedFilepaths } = await encryptTransform({ with: options.with, envs, ik, ek, fk, noArmor, token: options.token, noCreate, noNative, no1Password, noBitwarden })
+    const { keysSrc, processedEnvs, changedFilepaths, unchangedFilepaths } = await encryptTransform({ with: options.with, envs, ik, ek, fk, noArmor, token: options.token, noCreate, noNative, no1Password, noBitwarden, legacy })
 
     if (keysSrc && options.with === undefined) {
       await fsx.writeKeyFile(fk, keysSrc)

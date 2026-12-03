@@ -1,11 +1,11 @@
-const { keypair: _keypair } = require('@dotenvx/primitives')
+const { keypair: _keypair } = require('../../../lib/helpers/cryptography/crypto')
 const catchAndLog = require('../../../lib/helpers/catchAndLog')
 
 async function keypair () {
-  const { privateKey } = this.opts()
+  const { privateKey, legacy, classic } = this.opts()
 
   try {
-    const json = _keypair(privateKey)
+    const json = _keypair(privateKey, { legacy: Boolean(legacy || classic) })
     console.log(JSON.stringify(json))
   } catch (error) {
     catchAndLog(error)

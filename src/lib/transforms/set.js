@@ -1,6 +1,7 @@
 const fsx = require('./../helpers/fsx')
 const path = require('path')
-const { encrypt, upsert, publickeys } = require('@dotenvx/primitives')
+const { upsert, publickeys } = require('@dotenvx/primitives')
+const { encrypt, isPlaintext, mutateSrc } = require('../helpers/cryptography')
 
 const TYPE_ENV_FILE = 'envFile'
 
@@ -8,7 +9,6 @@ const getResolver = require('./../resolvers/get')
 const selectEnvs = require('../helpers/selectEnvs')
 const readStoragePolicy = require('../helpers/readStoragePolicy')
 const detectEncoding = require('./../helpers/detectEncoding')
-const { isPlaintext, mutateSrc } = require('../helpers/cryptography')
 const keynames = require('../conventions/keynames')
 const Errors = require('../helpers/errors')
 

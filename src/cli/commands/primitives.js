@@ -37,7 +37,7 @@ Output:
     .action(commandAction(require('../actions/primitives/check')))
 
   command.command('derive')
-    .description('derive and print a public key from a private key')
+    .description('derive and print a public key from a private key (supports PQC X-Wing and legacy secp256k1)')
     .requiredOption('--privateKeyHex <key>', 'hex-encoded private key')
     .addHelpText('after', `
 Example:
@@ -75,12 +75,17 @@ Example:
     .action(commandAction(require('../actions/primitives/injectsummary')))
 
   command.command('keypair')
-    .description('generate or restore a keypair and print JSON')
+    .description('generate or restore a keypair and print JSON (PQC X-Wing by default)')
     .option('--privateKey <key>', 'hex-encoded private key to restore')
+    .option('--legacy', 'generate a legacy secp256k1 keypair instead of post-quantum X-Wing')
+    .option('--classic', 'alias for --legacy')
     .addHelpText('after', `
 Examples:
-  Generate a new keypair:
+  Generate a new post-quantum X-Wing keypair:
     dotenvx primitives keypair
+
+  Generate a legacy secp256k1 keypair:
+    dotenvx primitives keypair --legacy
 
   Restore a keypair from a private key:
     dotenvx primitives keypair --privateKey 0000000000000000000000000000000000000000000000000000000000000001

@@ -1,6 +1,7 @@
 const fs = require('node:fs')
 const path = require('node:path')
-const { scan, derive } = require('@dotenvx/primitives')
+const { scan } = require('@dotenvx/primitives')
+const { derive } = require('../helpers/cryptography/crypto')
 const custodians = require('./index')
 const keynames = require('../conventions/keynames')
 const matchesStoredKey = require('../helpers/matchesStoredKey')

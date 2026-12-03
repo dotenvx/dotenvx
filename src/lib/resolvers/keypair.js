@@ -5,6 +5,8 @@ const keynames = require('./../conventions/keynames')
 const filepaths = require('./../conventions/filepaths')
 
 const { keyring, keyringSync, publickeys } = require('@dotenvx/primitives')
+const { isPqcPublicKey } = require('./../helpers/cryptography/crypto')
+const { fileKeys, pqcKeyring, pqcKeyringSync } = require('./../helpers/cryptography/pqcKeyring')
 const providers = require('./../providers')
 const enclavedHint = require('../helpers/enclavedHint')
 
@@ -42,6 +44,7 @@ async function keypair (options = {}) {
   for (const filepath of filepaths(options.envFile)) {
     const src = await fsx.readFileX(filepath)
     const publicKey = publickeys(src)[0]
+    const isPqc = isPqcPublicKey(publicKey)
 
     const keyringOptions = buildOptions({
       publicKey,
@@ -52,7 +55,7 @@ async function keypair (options = {}) {
     let origin = 'environment'
     let confirmedProvider = false
     const provider = await providers({ ...options, onProvider: name => { origin = name; confirmedProvider = true } })
-    const keys = file({ fk: keyringOptions.fk })
+    const keys = isPqc ? fileKeys({ fk: keyringOptions.fk }) : file({ fk: keyringOptions.fk })
     keyringOptions.provider = async publicKey => {
       const ring = await keys.get(publicKey)
       if (ring[publicKey]) {
@@ -66,7 +69,7 @@ async function keypair (options = {}) {
 
     let ring
     try {
-      ring = await keyring(keyringOptions)
+      ring = isPqc ? await pqcKeyring(keyringOptions) : await keyring(keyringOptions)
     } catch (error) {
       enclavedHint(error, filepath)
       if (!options.onError) throw error
@@ -88,6 +91,7 @@ function keypairSync (options = {}) {
   for (const filepath of filepaths(options.envFile)) {
     const src = fsx.readFileXSync(filepath)
     const publicKey = publickeys(src)[0]
+    const isPqc = isPqcPublicKey(publicKey)
 
     const keyringOptions = buildOptions({
       publicKey,
@@ -97,7 +101,7 @@ function keypairSync (options = {}) {
     let origin = 'environment'
     let confirmedProvider = false
     const provider = providers.sync({ ...options, onProvider: name => { origin = name; confirmedProvider = true } })
-    const keys = file({ fk: keyringOptions.fk })
+    const keys = isPqc ? fileKeys({ fk: keyringOptions.fk }) : file({ fk: keyringOptions.fk })
     keyringOptions.provider = publicKey => {
       const ring = keys.getSync(publicKey)
       if (ring[publicKey]) {
@@ -111,7 +115,7 @@ function keypairSync (options = {}) {
 
     let ring
     try {
-      ring = keyringSync(keyringOptions)
+      ring = isPqc ? pqcKeyringSync(keyringOptions) : keyringSync(keyringOptions)
     } catch (error) {
       enclavedHint(error, filepath)
       if (!options.onError) throw error

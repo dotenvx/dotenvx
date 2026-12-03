@@ -1,4 +1,4 @@
-const { derive: _derive } = require('@dotenvx/primitives')
+const { derive: _derive } = require('../../../lib/helpers/cryptography/crypto')
 const catchAndLog = require('../../../lib/helpers/catchAndLog')
 
 async function derive () {

@@ -57,6 +57,7 @@
     "@dotenvx/primitives": "^4.3.0",
     "@dotenvx/providers": "^0.3.13",
     "@dotenvx/tooling": "^1.0.6",
+    "@noble/post-quantum": "^0.7.1",
     "undici": "^6.28.1",
     "write-file-atomic": "^5.0.1",
     "yocto-spinner": "^1.2.1"

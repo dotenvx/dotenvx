@@ -61,11 +61,12 @@ async function set (key, value) {
 
   const noBitwarden = options.bitwarden === false || options.noBitwarden === true
   const no1Password = options['1password'] === false || options.no1Password === true
+  const legacy = Boolean(options.legacy || options.classic)
 
   let errorCount = 0
 
   try {
-    const { keysSrc, processedEnvs, changedFilepaths, unchangedFilepaths } = await setTransform({ envs, key, value, fk, noArmor, token: options.token, noCreate, encrypt, noNative, no1Password, noBitwarden, onStatus: statusReporter(spinner) })
+    const { keysSrc, processedEnvs, changedFilepaths, unchangedFilepaths } = await setTransform({ envs, key, value, fk, noArmor, token: options.token, noCreate, encrypt, noNative, no1Password, noBitwarden, legacy, onStatus: statusReporter(spinner) })
 
     if (keysSrc) {
       await fsx.writeKeyFile(fk, keysSrc)

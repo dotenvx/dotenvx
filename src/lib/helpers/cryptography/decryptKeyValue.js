@@ -1,4 +1,4 @@
-const { decrypt } = require('@dotenvx/primitives')
+const { decrypt } = require('./crypto')
 
 const Errors = require('./../errors')
 
