@@ -1,34 +1,18 @@
 name: CLI Performance
 
 on:
-  schedule:
-    - cron: '23 16 * * 1'
   workflow_dispatch:
     inputs:
       version:
         description: 'Exact published 3.x CLI version; blank uses the public installer channel (including RCs)'
         type: string
         default: ''
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/cli-performance.yml'
-      - 'scripts/cli_performance.py'
-      - 'scripts/test_cli_performance.py'
-      - 'cli-performance.md'
-  pull_request:
-    branches: [main]
-    paths:
-      - '.github/workflows/cli-performance.yml'
-      - 'scripts/cli_performance.py'
-      - 'scripts/test_cli_performance.py'
-      - 'cli-performance.md'
 
 permissions:
   contents: read
 
 concurrency:
-  group: cli-performance-${{ github.event.pull_request.number || github.ref }}
+  group: cli-performance-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:

@@ -1,10 +1,10 @@
 # CLI Performance
 
 `.github/workflows/cli-performance.yml` measures the **published default Dotenvx
-3.x binary** on Ubuntu 24.04 x64. It runs weekly on Mondays at 16:23 UTC,
-manually, and when its own files change. The older `scripts/performance.cjs`
-comparison is independent. This workflow does not build source, change the
-website, or publish packages.
+3.x binary** on Ubuntu 24.04 x64. Run it manually when refreshing the
+homepage performance numbers; it has no scheduled, push, or pull-request
+triggers. The older `scripts/performance.cjs` comparison is independent. This
+workflow does not build source, change the website, or publish packages.
 
 ## Measurements
 
@@ -51,7 +51,12 @@ as unmeasured, with null samples/median; CI runs only on Linux.
 
 ## Running and outputs
 
-With Python 3 and curl:
+In GitHub Actions, select **CLI Performance → Run workflow**. Leave `version`
+blank to measure the current published default 3.x binary, or enter an exact
+3.x version. Copy the resulting table from the job summary or download the
+artifact when updating the homepage.
+
+To run locally, with Python 3 and curl:
 
 ```sh
 python3 -m unittest discover -s scripts -p test_cli_performance.py
