@@ -1,6 +1,6 @@
-# Technical specifications reference
+# CLI Performance
 
-`.github/workflows/techspecs.yml` measures the **published default Dotenvx 3.x
+`.github/workflows/cli-performance.yml` measures the **published default Dotenvx 3.x
 binary**, independently of `performance.yml` / `scripts/performance.cjs` and
 their stable-versus-RC comparison. It runs only on Ubuntu 24.04 x64,
 weekly on Mondays at 16:23 UTC, manually, and when this report's own files change.
@@ -73,10 +73,10 @@ explicit reason in the metadata.
 On Linux or macOS with Python 3 and curl:
 
 ```sh
-python3 -m unittest discover -s scripts -p test_techspecs.py
-python3 scripts/techspecs.py --smoke --output techspecs-smoke-results
-python3 scripts/techspecs.py
-python3 scripts/techspecs.py --version 3.0.0-rc2
+python3 -m unittest discover -s scripts -p test_cli_performance.py
+python3 scripts/cli_performance.py --smoke --output cli-performance-smoke-results
+python3 scripts/cli_performance.py
+python3 scripts/cli_performance.py --version 3.0.0-rc2
 ```
 
 Smoke runs use one warmup per warm test and three measurements per supported
@@ -84,8 +84,8 @@ metric; cold still has no warmups. They are marked unsuitable for publishing.
 CI runs both smoke and full benchmarks on Ubuntu 24.04 x64 only. There is no
 macOS benchmark job.
 
-Every successful run writes `summary.md`, `technical_specs.json`, and
-`samples.json` under `techspecs-results/` (or `--output`). JSON schema version 2
+Every successful run writes `summary.md`, `cli_performance.json`, and
+`samples.json` under `cli-performance-results/` (or `--output`). JSON schema version 2
 exports binary size/hash, all medians, raw millisecond samples, sample counts,
 commands, version/build, platform/architecture, CPU, OS/kernel, Python and page
 size, runner-image metadata, and cold-cache residency checks. Unsupported cold
@@ -93,7 +93,7 @@ samples and medians are null. The new fields are `warm_start_median_ms`,
 `cold_start_median_ms`, and `load_30_secrets_median_ms`; the former 100-variable
 and overhead fields have been removed.
 
-The Actions artifact is named `techspecs-ubuntu-24.04` and includes both smoke
+The Actions artifact is named `cli-performance-ubuntu-24.04` and includes both smoke
 and full result directories. The full-run Actions summary is
 the reference table; smoke summaries are prominently marked. Use a completed
 full run's immutable URL as evidence. Shared runners can vary even within this

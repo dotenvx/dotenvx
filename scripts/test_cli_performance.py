@@ -9,12 +9,12 @@ import tempfile
 import unittest
 from unittest.mock import Mock, patch
 
-from techspecs import (LinuxBinaryCache, benchmark, installer_version,
+from cli_performance import (LinuxBinaryCache, benchmark, installer_version,
                        measure, median_ms, render_report, validate_version,
                        verify_values)
 
 
-class TechspecsTests(unittest.TestCase):
+class CliPerformanceTests(unittest.TestCase):
     def test_channel_accepts_rc_and_stable_but_never_other_majors(self):
         for version in ['3.0.0-rc2', '3.1.0', '3.2.1-beta.10']:
             self.assertEqual(installer_version(f'#!/bin/sh\nVERSION="{version}"\n'), version)
@@ -42,7 +42,7 @@ class TechspecsTests(unittest.TestCase):
             events.append('output and exit')
             return subprocess.CompletedProcess(command, 0, '3.0.0-rc2\n', '')
 
-        with patch('techspecs.time.perf_counter_ns', side_effect=clock):
+        with patch('cli_performance.time.perf_counter_ns', side_effect=clock):
             self.assertEqual(measure(['dotenvx', '--version'], execute, '3.0.0-rc2'), 2)
         self.assertEqual(events, ['clock', 'output and exit', 'clock'])
         with self.assertRaises(ValueError):
@@ -67,7 +67,7 @@ class TechspecsTests(unittest.TestCase):
             return len(events) * 1_000_000
 
         commands = {'warm_start': ['version'], 'load_30_secrets': ['load'], 'cold_start': ['cold']}
-        with patch('techspecs.time.perf_counter_ns', side_effect=clock):
+        with patch('cli_performance.time.perf_counter_ns', side_effect=clock):
             samples, checks = benchmark(commands, '3.0.0', execute, runs=3, warmups=2, cold_cache=cache)
         self.assertEqual({key: len(value) for key, value in samples.items()},
                          {'warm_start': 3, 'load_30_secrets': 3, 'cold_start': 3})
@@ -135,9 +135,9 @@ class CacheTests(unittest.TestCase):
         cache = self.fake_cache()
         events = []
         cache.resident_pages = Mock(side_effect=lambda: events.append('mincore') or 0)
-        with patch('techspecs.os.fsync', side_effect=lambda fd: events.append(('fsync', fd))), \
-                patch('techspecs.os.POSIX_FADV_DONTNEED', 4, create=True), \
-                patch('techspecs.os.posix_fadvise', create=True,
+        with patch('cli_performance.os.fsync', side_effect=lambda fd: events.append(('fsync', fd))), \
+                patch('cli_performance.os.POSIX_FADV_DONTNEED', 4, create=True), \
+                patch('cli_performance.os.posix_fadvise', create=True,
                       side_effect=lambda *args: events.append(('fadvise', args))):
             self.assertEqual(cache.prepare(), {'resident_pages': 0, 'total_pages': 3})
         self.assertEqual(events, [('fsync', 123), ('fadvise', (123, 0, 0, 4)), 'mincore'])
@@ -145,8 +145,8 @@ class CacheTests(unittest.TestCase):
     def test_failed_advice_or_resident_page_is_fatal(self):
         cache = self.fake_cache()
         cache.resident_pages = Mock(return_value=1)
-        with patch('techspecs.os.fsync'), patch('techspecs.os.POSIX_FADV_DONTNEED', 4, create=True), \
-                patch('techspecs.os.posix_fadvise', create=True) as advice:
+        with patch('cli_performance.os.fsync'), patch('cli_performance.os.POSIX_FADV_DONTNEED', 4, create=True), \
+                patch('cli_performance.os.posix_fadvise', create=True) as advice:
             with self.assertRaisesRegex(RuntimeError, '1/3 pages resident'):
                 cache.prepare()
             advice.side_effect = OSError(errno.EINVAL, 'advice failed')

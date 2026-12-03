@@ -157,7 +157,7 @@ def render_report(data):
     smoke = '**SMOKE RUN — do not publish these timings.**\n\n' if data['smoke'] else ''
     cold = data['cold_start_median_ms']
     cold_value = f'{cold:.1f} ms · binary-cache cold' if cold is not None else 'Unmeasured (unsupported platform)'
-    return f'''## Technical Specs
+    return f'''## CLI Performance
 
 {smoke}| Specification | Value |
 | --- | ---: |
@@ -217,18 +217,18 @@ def machine_info():
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--version', default=os.environ.get('TECHSPECS_VERSION', ''))
+    parser.add_argument('--version', default=os.environ.get('CLI_PERFORMANCE_VERSION', ''))
     parser.add_argument('--smoke', action='store_true')
-    parser.add_argument('--output', type=Path, default=ROOT / 'techspecs-results')
+    parser.add_argument('--output', type=Path, default=ROOT / 'cli-performance-results')
     args = parser.parse_args()
     machine = machine_info()
     requested = validate_version(args.version) if args.version else None
     runs, warmups = (3, 1) if args.smoke else (200, 20)
     args.output.mkdir(parents=True, exist_ok=True)
     # A failed rerun must not leave an old successful report to upload.
-    for name in ['technical_specs.json', 'samples.json', 'summary.md']:
+    for name in ['cli_performance.json', 'samples.json', 'summary.md']:
         (args.output / name).unlink(missing_ok=True)
-    with tempfile.TemporaryDirectory(prefix='dotenvx-techspecs-') as directory:
+    with tempfile.TemporaryDirectory(prefix='dotenvx-cli-performance-') as directory:
         work = Path(directory)
         installer = work / 'install.sh'
         installer_url = INSTALLER + (f'?version={requested}&build=default' if requested else '?build=default')
@@ -296,11 +296,11 @@ def main():
             'measured_on': now.date().isoformat(), 'measured_at': now.isoformat(),
             'download_url': f'{ORIGIN}/install/releases/download/v{version}/dotenvx-{version}-{machine["target"]}.tar.gz',
             'installer_url': installer_url, 'smoke': args.smoke,
-            'artifact_name': os.environ.get('TECHSPECS_ARTIFACT', 'techspecs-' + machine['target']),
+            'artifact_name': os.environ.get('CLI_PERFORMANCE_ARTIFACT', 'cli-performance-' + machine['target']),
             'commands': {name: ['dotenvx', *command[1:]] for name, command in commands.items()},
             'sample_unit': 'milliseconds',
         }
-        for name, content in [('technical_specs.json', data), ('samples.json', samples)]:
+        for name, content in [('cli_performance.json', data), ('samples.json', samples)]:
             (args.output / name).write_text(json.dumps(content, indent=2) + '\n')
         summary = render_report(data)
         (args.output / 'summary.md').write_text(summary)
