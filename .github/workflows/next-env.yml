@@ -1,0 +1,114 @@
+name: next-env
+run-name: next-env ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['next-env-v*']
+  pull_request:
+    paths: ['next-env/**', '.github/workflows/next-env.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing next-env release tag (next-env-vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish the validated tarball (false only tests)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/next-env-v') && github.ref_name) || '' }}
+
+jobs:
+  validate:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: next-env
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - run: node scripts/verify.cjs --prepare
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: next-env-package
+          path: next-env/artifacts/*.tgz
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: validate
+    name: Package (${{ matrix.os }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15, windows-2022]
+        node: [20, 24]
+    defaults:
+      run:
+        working-directory: next-env
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: next-env-package
+          path: next-env/artifacts
+      - name: Test exact installed archive and embedded native fallback
+        run: node scripts/verify.cjs --runtime-only
+
+  publish:
+    needs: [validate, test]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/next-env-v')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    environment: release
+    concurrency: next-env-npm-publish
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: next-env
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: npm ci --ignore-scripts
+      - uses: actions/download-artifact@v8
+        with:
+          name: next-env-package
+          path: next-env/artifacts
+      - name: Publish only the tested next-env tarball using npm OIDC
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: node scripts/release.cjs publish
