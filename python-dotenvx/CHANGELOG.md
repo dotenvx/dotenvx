@@ -4,6 +4,8 @@
 
 - Publish the Python package from the main dotenvx repository using Python-specific release tags.
 
+## 3.1.8 (2026-12-03)
+
 - Add built-in ML-KEM-768/AES-256-GCM envelope support through the shared primitives and SDK, including Base64 public keys and private seeds.
 
 ## 3.1.7 (2026-11-30)
