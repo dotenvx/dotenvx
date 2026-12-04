@@ -1,0 +1,135 @@
+name: nodejs-rc
+run-name: Node.js RC ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['nodejs-v3.0.0-rc*']
+  pull_request:
+    paths: ['dotenvx-nodejs/**', '.github/workflows/nodejs.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing RC tag (nodejs-v3.0.0-rcN); stable versions are disabled
+        type: string
+        required: true
+      publish:
+        description: Publish under next; select the same release tag as the workflow ref
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
+
+jobs:
+  guards:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - run: node --test dotenvx-nodejs/tests/rc-release.test.cjs
+
+  prepare:
+    needs: guards
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-24.04
+    outputs:
+      matrix: ${{ steps.prepare.outputs.matrix }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - id: prepare
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: |
+          node - <<'NODE'
+          const fs = require('node:fs')
+          const release = require('./dotenvx-nodejs/scripts/rc-release.cjs')
+          release.releaseManifest('./dotenvx-nodejs', process.env.RELEASE_TAG)
+          if (process.env.GITHUB_EVENT_NAME === 'push' || process.env.PUBLISH === 'true') release.assertPublishContext(process.env, require('./dotenvx-nodejs/package.json'))
+          const matrix = Object.entries(release.platforms).flatMap(([platform, item]) => [20,24].map(node => ({platform, ...item, node})))
+          fs.appendFileSync(process.env.GITHUB_OUTPUT, `matrix=${JSON.stringify({include:matrix})}\n`)
+          NODE
+      - run: node dotenvx-nodejs/scripts/rc-release.cjs download
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: nodejs-rc-archives
+          path: dotenvx-nodejs/dist/rc/*.tgz
+          retention-days: 7
+          if-no-files-found: error
+
+  test:
+    needs: prepare
+    name: RC (${{ matrix.platform }}, Node ${{ matrix.node }})
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix: ${{ fromJSON(needs.prepare.outputs.matrix) }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: ${{ matrix.node }}
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: nodejs-rc-archives
+          path: dotenvx-nodejs/dist/rc
+      - name: Test exact local RC archives without npm publication
+        if: matrix.container != true
+        run: node dotenvx-nodejs/scripts/verify-sdk.cjs
+      - name: Test exact local RC archives on Alpine
+        if: matrix.container == true
+        shell: bash
+        env:
+          NODE_VERSION: ${{ matrix.node }}
+        run: docker run --rm -v "$PWD:/workspace" -w /workspace "node:$NODE_VERSION-alpine" node dotenvx-nodejs/scripts/verify-sdk.cjs
+
+  publish:
+    needs: [guards, prepare, test]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/nodejs-v3.0.0-rc')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    environment: release
+    concurrency: dotenvx-nodejs-rc-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          ref: ${{ inputs.tag || github.ref }}
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - uses: actions/download-artifact@v8
+        with:
+          name: nodejs-rc-archives
+          path: dotenvx-nodejs/dist/rc
+      - name: Publish only validated RC archives under next and protect latest
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: node dotenvx-nodejs/scripts/rc-release.cjs publish

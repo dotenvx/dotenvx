@@ -55,7 +55,8 @@
     "testshell": "cd .. && shellspec --shell /bin/bash",
     "version": "node scripts/version.cjs",
     "release:check": "npm test && npm run pack:check",
-    "pack:check": "node scripts/check-package.cjs"
+    "pack:check": "node scripts/check-package.cjs",
+    "prepublishOnly": "node scripts/rc-release.cjs refuse-source-publish"
   },
   "devDependencies": {
     "@types/node": "^20.19.0",
@@ -64,7 +65,8 @@
   "publishConfig": {
     "access": "public",
     "tag": "next",
-    "provenance": true
+    "provenance": true,
+    "registry": "https://registry.npmjs.org"
   },
   "optionalDependencies": {
     "@dotenvx/dotenvx-darwin-arm64": "3.0.0-rc4",
