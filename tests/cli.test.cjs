@@ -16,10 +16,12 @@ function installNode (file) {
 
 function fixture (t) {
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dotenvx cli '))
-  t.after(() => fs.rmSync(directory, {
+  // Windows can retain executable handles briefly after a child exits.
+  // Async removal lets pending handles close between bounded retries.
+  t.after(() => fs.promises.rm(directory, {
     recursive: true,
     force: true,
-    maxRetries: 5,
+    maxRetries: 10,
     retryDelay: 100
   }))
   return directory
