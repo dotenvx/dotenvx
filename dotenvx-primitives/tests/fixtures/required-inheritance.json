@@ -1,0 +1,107 @@
+[
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = false }",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = true }",
+    "wildcard": false,
+    "token": true
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".required = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = false }\nfiles.\".env\".required = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = true }\nfiles.\".env\".required = false",
+    "wildcard": false,
+    "token": true
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".required = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = false }\nfiles.\".env\".required = true",
+    "wildcard": true,
+    "token": false
+  },
+  {
+    "source": "required = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = true }\nfiles.\".env\".required = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = false }",
+    "wildcard": true,
+    "token": false
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = true }",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".required = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = false }\nfiles.\".env\".required = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = true }\nfiles.\".env\".required = false",
+    "wildcard": false,
+    "token": true
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".required = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = false }\nfiles.\".env\".required = true",
+    "wildcard": true,
+    "token": false
+  },
+  {
+    "source": "required = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", required = true }\nfiles.\".env\".required = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = true\nenv.\"TOKEN\" = { required = false }\nfiles.\".env\".env.\"TOKEN\" = { required = true }",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "required = false\nenv.\"TOKEN\" = { required = true }\nfiles.\".env\".env.\"TOKEN\" = { required = false }",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "required = true\nenv.\"TOKEN\" = { optional = true }",
+    "wildcard": true,
+    "token": false
+  }
+]
