@@ -1,0 +1,26 @@
+{
+  "schema": 1,
+  "crate": "dotenvx-official",
+  "version": "1.1.6",
+  "tag": "rust-v1.1.6",
+  "source_commit": "727aff8f6fdaeee890b2fc063f1983af316b1afb",
+  "files": {
+    "CHANGELOG.md": "015f85918c63cd648c6ee676845445da901f355ac51582b9a1439e340f288d93",
+    "Cargo.lock": "50436b46c6a78f51ad114a3238ed6c96373727dbd66a160ee30636abb064ff01",
+    "Cargo.toml": "3803400cfa2ec5a5239891335265d86503e74d5717e26c5b482e9dd13c488021",
+    "LICENSE": "2edeb009148c36c249712564871d8297d92094b88e417228e4f3ce7db59ee9ed",
+    "README.md": "0d01865dbae567dcda74f9bca2168bd3833fb6e9b449b609cd953aadc35ecb54",
+    "src/dotenvx_sdk/errors.rs": "e0465913e6be152c85c1c97ef29f8fdfb38a3ef97916368eb54d8fea96bf6abf",
+    "src/dotenvx_sdk/keys.rs": "3d22067b8016cb169df1f49c91ebcf15725870ec2e89c079ef685edef24464f3",
+    "src/dotenvx_sdk/mod.rs": "2e1a3cc2ee37b21ee2274da4c6119c9d7eef3ed0637b1676a16e0bc8f2ddb0a2",
+    "src/dotenvx_sdk/output.rs": "19569f65e394c3fa0639926ecfcbb1af36c86cb57630e64114203b6ac1e20485",
+    "src/dotenvx_sdk/policy.rs": "a650da0c3744f4de5c4a3326b2fe3dc469eb5a7957f27408a1e4da11dfb4be4d",
+    "src/dotenvx_sdk/references.rs": "a473a087062294c61b7db3f9591482b38b121a30d911d9b7e0ff194536035ee4",
+    "src/dotenvx_sdk/sdk_keyring.rs": "5c729e3f2d169899b5af2f10ef257d6fa2346628be2cdc96ebfb5e24518b1217",
+    "src/dotenvx_sdk/selection.rs": "22d387474096cd0440279c9fde84cdb6f69b57fd61bec375b2428e97c5769dd0",
+    "src/dotenvx_sdk/subprocess.rs": "33787cc941c8135ddaf8193ada0b0b543adbcda2ad580f258e31dfadc2bc9c89",
+    "src/dotenvx_sdk/telemetry.rs": "98dca6821cbf9baa0afc4f3448b3e4150e6ba0798877636e0648b01f4e54ec48",
+    "src/lib.rs": "f93c923af0b1694a83a7e2245a1009abf1ec504ed086b0fb80c74545da70c195",
+    "tests/load.rs": "5ca6e58604fa25d6b6af8013e325c8786a9e2bc4585684411ccd55e97985c5c8"
+  }
+}
