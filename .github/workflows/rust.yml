@@ -39,7 +39,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - run: rustup show
+      - run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt
       - run: python -m unittest discover -s scripts -p '*_test.py'
       - run: python scripts/release.py validate
       - run: cargo fmt --check
@@ -99,7 +99,7 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: '3.13'
-      - run: rustup show
+      - run: rustup toolchain install 1.97.1 --profile minimal --component rustfmt
       - uses: actions/download-artifact@v8
         with:
           name: rust-crate
