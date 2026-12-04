@@ -1,0 +1,13 @@
+{
+  "version": "3.1.8",
+  "tag": "python-v3.1.8",
+  "artifacts": "pypi",
+  "source_commit": "25179c851ea7996d5d7ed0653f479ed335084aa8",
+  "wheels": {
+    "python_dotenvx-3.1.8-cp38-abi3-macosx_10_12_x86_64.whl": "142a465dfe4d52edd862a917e79978ae5ca971fa3e301462973206538ebcd540",
+    "python_dotenvx-3.1.8-cp38-abi3-macosx_11_0_arm64.whl": "431c2a4ec0f0a2672902a671e834910e0a8291bf4d907a842b3a3304809e003f",
+    "python_dotenvx-3.1.8-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "8ff016ae3913074dad34043f4e678a0121683cb179dfdf532f5f0ad041409d42",
+    "python_dotenvx-3.1.8-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "e4bfce78db651ea0549833dd56416d1201e49f613809be5fad3c8976e085255b",
+    "python_dotenvx-3.1.8-cp38-abi3-win_amd64.whl": "8b25c5cdc6b7afc2f174e3d71a18f14315056a126c037e8c87c1eaacddc94b88"
+  }
+}

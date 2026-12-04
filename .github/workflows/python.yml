@@ -1,0 +1,132 @@
+name: python
+run-name: Python release ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['python-v*']
+  pull_request:
+    paths: ['python-dotenvx/**', '.github/workflows/python.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Python release tag (python-vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish missing wheels after validation (false only tests)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/python-v') && github.ref_name) || '' }}
+
+jobs:
+  validate:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: python -m unittest discover -s python-dotenvx/scripts -p '*_test.py'
+      - run: python python-dotenvx/scripts/release.py manifest
+      - run: python python-dotenvx/scripts/release.py download
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: python-wheels
+          path: python-dotenvx/dist/*.whl
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: validate
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-22.04
+            python: '3.8'
+            architecture: x64
+          - os: ubuntu-24.04
+            python: '3.13'
+            architecture: x64
+          - os: ubuntu-24.04-arm
+            python: '3.13'
+            architecture: arm64
+          - os: macos-15-intel
+            python: '3.8'
+            architecture: x64
+          - os: macos-15-intel
+            python: '3.13'
+            architecture: x64
+          - os: macos-15
+            python: '3.13'
+            architecture: arm64
+          - os: windows-2022
+            python: '3.8'
+            architecture: x64
+          - os: windows-2022
+            python: '3.13'
+            architecture: x64
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+          architecture: ${{ matrix.architecture }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-wheels
+          path: python-dotenvx/dist
+      - run: python python-dotenvx/scripts/release.py verify
+      - name: Install the matching prebuilt wheel and run tests
+        run: |
+          python -c "import json, subprocess, sys; subprocess.check_call([sys.executable, '-m', 'pip', 'install', '--force-reinstall', '--no-deps', '--no-index', '--find-links', 'python-dotenvx/dist', 'python-dotenvx==' + json.load(open('python-dotenvx/release.json'))['version']])"
+          python -m pip install pytest
+          python -m pytest -q python-dotenvx/tests
+
+  publish:
+    needs: [validate, test]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/python-v')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-24.04
+    environment: release
+    concurrency: python-dotenvx-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/download-artifact@v8
+        with:
+          name: python-wheels
+          path: python-dotenvx/dist
+      - name: Validate release and prepare missing wheels
+        id: upload
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: python python-dotenvx/scripts/release.py prepare-upload
+      - name: Publish missing wheels to PyPI using OIDC
+        if: steps.upload.outputs.count != '0'
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          packages-dir: python-dotenvx/.pypi-upload/
