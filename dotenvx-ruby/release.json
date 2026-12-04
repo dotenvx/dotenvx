@@ -1,0 +1,13 @@
+{
+  "version": "5.1.14",
+  "tag": "ruby-v5.1.14",
+  "artifacts": "rubygems",
+  "source_commit": "0152ac8c0428225a864af008c4c3f09ef4d3dd56",
+  "gems": {
+    "dotenvx-5.1.14-aarch64-linux.gem": "db74cc33e5256bbe79979c0b50d690857f28fff68e59ae944f5a5133e4cebf3a",
+    "dotenvx-5.1.14-arm64-darwin.gem": "2e21b1301c748fdaeb7f344e4af113dac2c29e3393b4a69168809d3b9e48b4ce",
+    "dotenvx-5.1.14-x86_64-darwin.gem": "ac15b225d927a0cd5c60b6add3bc476e02d6a94912a00119a25850322bd413c5",
+    "dotenvx-5.1.14-x86_64-linux.gem": "ba7546d4bd69e4c8ba6dbbb37159380c4097a54de4fdfb47791ba50e358a53af",
+    "dotenvx-rails-5.1.14.gem": "18e77d588c680e3ec0c69e0daede918600285cd825f5339dbc586e0ba67be8e3"
+  }
+}
