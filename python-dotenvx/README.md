@@ -6,7 +6,7 @@
 * Commit
 * Ship
 
-[PyPI](https://pypi.org/project/python-dotenvx/) · [Quickstart](#quickstart) · [Changelog](CHANGELOG.md)
+[PyPI](https://pypi.org/project/python-dotenvx/) · [Quickstart](#quickstart) · [Changelog](https://github.com/dotenvx/dotenvx/blob/main/python-dotenvx/CHANGELOG.md)
 
 ## Quickstart
 
