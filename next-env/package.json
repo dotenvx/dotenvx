@@ -1,6 +1,6 @@
 {
   "name": "@dotenvx/next-env",
-  "version": "3.1.7",
+  "version": "3.1.8",
   "description": "dotenvx drop-in replacement for @next/env",
   "license": "BSD-3-Clause",
   "homepage": "https://github.com/dotenvx/dotenvx/tree/main/next-env#readme",
