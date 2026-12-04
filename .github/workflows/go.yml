@@ -1,0 +1,136 @@
+name: go
+run-name: Go ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['go-v*']
+  pull_request:
+    paths: ['dotenvx-go/**', '.github/workflows/go.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Go staging tag (go-vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Create the Go module tag after all tests (false only tests)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/go-v') && github.ref_name) || '' }}
+
+jobs:
+  validate:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: dotenvx-go
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.22.x'
+          cache: false
+      - run: python -m unittest discover -s scripts -p '*_test.py'
+      - run: python scripts/release.py validate
+      - name: Check Go formatting
+        shell: bash
+        run: test -z "$(gofmt -l *.go)"
+
+  test:
+    needs: validate
+    name: Module (${{ matrix.os }}, Go ${{ matrix.go }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, ubuntu-24.04-arm, macos-15-intel, macos-15]
+        go: ['1.22.x', 'stable']
+    env:
+      CGO_ENABLED: '1'
+    defaults:
+      run:
+        working-directory: dotenvx-go
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: ${{ matrix.go }}
+          cache: false
+      - name: Test the installed Go module and README quickstart through a proxy
+        run: python scripts/release.py test-install
+
+  unsupported:
+    needs: validate
+    name: No cgo (${{ matrix.os }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      matrix:
+        os: [ubuntu-24.04, windows-2022]
+    env:
+      CGO_ENABLED: '0'
+    defaults:
+      run:
+        working-directory: dotenvx-go
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.22.x'
+          cache: false
+      - run: python scripts/release.py test-install
+
+  publish:
+    needs: [validate, test, unsupported]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/go-v')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: release
+    concurrency: dotenvx-go-module-publish
+    permissions:
+      contents: write
+    defaults:
+      run:
+        working-directory: dotenvx-go
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-go@v6
+        with:
+          go-version: '1.22.x'
+          cache: false
+      - name: Publish immutable subdirectory tag and verify public Go proxy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PUBLISH: ${{ inputs.publish }}
+        run: python scripts/release.py publish

@@ -1,0 +1,31 @@
+{
+  "schema": 1,
+  "module": "github.com/dotenvx/dotenvx/dotenvx-go",
+  "version": "1.1.7",
+  "tag": "go-v1.1.7",
+  "module_tag": "dotenvx-go/v1.1.7",
+  "source_commit": "ef9e012b24eef2de709a5d0c3aa9114e2b49d420",
+  "files": {
+    "go.mod": "769ca5125d5b072ce1e4444f3741398f79c2133db88a6f46e7faeda83498880e",
+    "dotenvx.go": "174e92ee07a9aaf31b317bb953bd3bf42f0be17b06b7a48db12e509537a0a2c1",
+    "native.go": "2e5570dba76494964265424d8e77e8b40204e4cc344b96aeb9965c56d6764e38",
+    "native_unsupported.go": "1990e9b8bdee5268a054d53a8f200d26f712998b6657cbc00a3e4afaa0278bc3",
+    "README.md": "e5f1bba52d19d0efe6d8eb5ef7ec679d6a354641a9c6b6d778d93c7fe2603fa9",
+    "CHANGELOG.md": "f51b550fe4f1f5e4a558e3cb0d46d29b3d730dd5e7588051f434f5111f23667c",
+    "LICENSE": "2edeb009148c36c249712564871d8297d92094b88e417228e4f3ce7db59ee9ed",
+    "load_test.go": "6517f8c33883c3d7439000c7fbcf934999c4e20aafa55d9ab5e8b3379ccb268d",
+    "native_unsupported_test.go": "068e6762a7e6a080fe42e9632ac54dcacddf3fa51ef703ba98b80eaab443ad2f",
+    "testdata/encrypted.json": "8464a0a6a242b7097ccf73ebb8bee0e2b3c3b18f1116575b9551868d78704086",
+    "testdata/mlkem768.json": "43221b2b14ee27a09008d8238e6ecbe148b8f68771e0c12d3ebe1f05b851b1b9",
+    "lib/darwin_amd64/libdotenvx_go_native.a": "9a4d84839edb4a5727c800e36df95a2d4c48bdad03cd1296c0fcda10180f681b",
+    "lib/darwin_arm64/libdotenvx_go_native.a": "6b3f1c1146da90aec2bc0ed665d744140d6192bacd27edec6e15736de798eac7",
+    "lib/linux_amd64/libdotenvx_go_native.a": "80774fcc00f777faa047ce33fb894162ce6af8edf716eec454e51e8bc5ac470a",
+    "lib/linux_arm64/libdotenvx_go_native.a": "ae7bcb88f4096ee69fe00d798e9fcd80f42ee2e69a9046e886eb2a22fbbc9e0f"
+  },
+  "bootstrap_native_origin": {
+    "Path": "github.com/dotenvx/dotenvx-go",
+    "Version": "v1.1.7",
+    "Sum": "h1:oj+SBicFB2zG5e8cWBNrS2mjywiimbJlnQlYRNYnBkU=",
+    "GoModSum": "h1:dmf8NhW/eSBzW7H9X6/mTpxrwlklsA6pgT8a2VNSd4U="
+  }
+}
