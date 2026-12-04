@@ -1,6 +1,6 @@
 {
   "name": "@dotenvx/dotenvx",
-  "version": "3.0.0-rc4",
+  "version": "3.0.0-rc5",
   "description": "the secure dotenv—from the creator of dotenv",
   "license": "BSD-3-Clause",
   "homepage": "https://github.com/dotenvx/dotenvx/tree/main/dotenvx-nodejs#readme",
@@ -42,10 +42,15 @@
     "config.d.ts",
     "native.cjs",
     "bin/dotenvx.cjs",
-    "lib/",
-    "LICENSE",
+    "lib/cli.cjs",
+    "lib/native-package.cjs",
+    "lib/platforms.cjs",
+    "lib/redaction.cjs",
+    "lib/redactOutput.cjs",
+    "lib/validateOptions.cjs",
     "README.md",
-    "CHANGELOG.md"
+    "CHANGELOG.md",
+    "LICENSE"
   ],
   "engines": {
     "node": ">=20"
@@ -65,18 +70,18 @@
   "publishConfig": {
     "access": "public",
     "tag": "next",
-    "provenance": true,
-    "registry": "https://registry.npmjs.org"
+    "registry": "https://registry.npmjs.org",
+    "provenance": true
   },
   "optionalDependencies": {
-    "@dotenvx/dotenvx-darwin-arm64": "3.0.0-rc4",
-    "@dotenvx/dotenvx-darwin-x86_64": "3.0.0-rc4",
-    "@dotenvx/dotenvx-linux-x86_64": "3.0.0-rc4",
-    "@dotenvx/dotenvx-linux-arm64": "3.0.0-rc4",
-    "@dotenvx/dotenvx-linux-x86_64-musl": "3.0.0-rc4",
-    "@dotenvx/dotenvx-linux-arm64-musl": "3.0.0-rc4",
-    "@dotenvx/dotenvx-windows-x86_64": "3.0.0-rc4",
-    "@dotenvx/dotenvx-windows-arm64": "3.0.0-rc4"
+    "@dotenvx/dotenvx-darwin-arm64": "3.0.0-rc5",
+    "@dotenvx/dotenvx-darwin-x86_64": "3.0.0-rc5",
+    "@dotenvx/dotenvx-linux-x86_64": "3.0.0-rc5",
+    "@dotenvx/dotenvx-linux-arm64": "3.0.0-rc5",
+    "@dotenvx/dotenvx-linux-x86_64-musl": "3.0.0-rc5",
+    "@dotenvx/dotenvx-linux-arm64-musl": "3.0.0-rc5",
+    "@dotenvx/dotenvx-windows-x86_64": "3.0.0-rc5",
+    "@dotenvx/dotenvx-windows-arm64": "3.0.0-rc5"
   },
   "author": "@motdotla",
   "keywords": [

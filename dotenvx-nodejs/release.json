@@ -1,0 +1,44 @@
+{
+  "schema": 1,
+  "version": "3.0.0-rc5",
+  "tag": "nodejs-v3.0.0-rc5",
+  "source_commit": "8434102566912fb884d87d08917e0a37cb8c289c",
+  "packages": {
+    "@dotenvx/dotenvx-darwin-arm64": {
+      "file": "dotenvx-dotenvx-darwin-arm64-3.0.0-rc5.tgz",
+      "integrity": "sha512-vcIANvgXeF2rpI1ilJTW7TQjFlv+dAU7ik7ht7T0xnilSTTl+TN+1Z5pGDhapLQ+RI60vp5Yjzt6BnxGDCXZpQ=="
+    },
+    "@dotenvx/dotenvx-darwin-x86_64": {
+      "file": "dotenvx-dotenvx-darwin-x86_64-3.0.0-rc5.tgz",
+      "integrity": "sha512-Xq9kBX2hqWnMvV1Hjjyc8SIvGSTdvcXz7kg2GqcJS+WewEFSRHBL00k4iumm+U3kjJQYS9yQ2mOY6gxASItpJA=="
+    },
+    "@dotenvx/dotenvx-linux-x86_64": {
+      "file": "dotenvx-dotenvx-linux-x86_64-3.0.0-rc5.tgz",
+      "integrity": "sha512-PsQK2agcCSS4mwmS0Ho/n6V+D7g/t6OGXySDdFM4E9jCA/zNttmPS4qugo25acbl+96xUOl+A043hWOuPrHkag=="
+    },
+    "@dotenvx/dotenvx-linux-arm64": {
+      "file": "dotenvx-dotenvx-linux-arm64-3.0.0-rc5.tgz",
+      "integrity": "sha512-q956Np/ir/z8Ilz+LdM+k4rPmBwcVPc3v6LrYSkFj40Z1oNlYdwXbsnHk/wsGWc/SNe7HwczyMpd+WJVeMZgmw=="
+    },
+    "@dotenvx/dotenvx-linux-x86_64-musl": {
+      "file": "dotenvx-dotenvx-linux-x86_64-musl-3.0.0-rc5.tgz",
+      "integrity": "sha512-qGDmPty2WvO78WOb7CLKPjRl/1MNi8za/PBIZpGoQsX58ei8+AuqH+ASoeItOaTjI3g1J9iEdi9h3Ni7kX2HNA=="
+    },
+    "@dotenvx/dotenvx-linux-arm64-musl": {
+      "file": "dotenvx-dotenvx-linux-arm64-musl-3.0.0-rc5.tgz",
+      "integrity": "sha512-P4jCrTRP3ZBWHmDTvS2BFR1NkUZ91hqCnv8ql8l8qrH/el6SlpHl4Lhq7HZ96cCeZymgY7Q9bMGqdLS86SS0hw=="
+    },
+    "@dotenvx/dotenvx-windows-x86_64": {
+      "file": "dotenvx-dotenvx-windows-x86_64-3.0.0-rc5.tgz",
+      "integrity": "sha512-G7axRAm4PowSTUZTtw8FrellR7uUsRD9yKbv922/pzRrwvdxP5z3JQRQPzER+2YiWUrwKczkiTrGGprz6H0bxw=="
+    },
+    "@dotenvx/dotenvx-windows-arm64": {
+      "file": "dotenvx-dotenvx-windows-arm64-3.0.0-rc5.tgz",
+      "integrity": "sha512-lLK/TlCB1VOmmvPEdXoE+HHOvlBPgeEpSRmW+TzC0zoKO2kAhMKXtgs4UuNnP31+32xKRdz3FWXnHI2adMM6NQ=="
+    },
+    "@dotenvx/dotenvx": {
+      "file": "dotenvx-dotenvx-3.0.0-rc5.tgz",
+      "integrity": "sha512-5pDZBknqPVSiCZr9M6JK91tescpYcu5YJ8Ie5lenT6fhi6XnKoNfQd4U7n+CxbhYXaUIMb8X3XzBjfy/xRTPnQ=="
+    }
+  }
+}
