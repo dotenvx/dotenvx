@@ -3,10 +3,11 @@
   "version": "3.0.0-rc4",
   "description": "the secure dotenv—from the creator of dotenv",
   "license": "BSD-3-Clause",
-  "homepage": "https://github.com/dotenvx/dotenvx",
+  "homepage": "https://github.com/dotenvx/dotenvx/tree/main/dotenvx-nodejs#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/dotenvx/dotenvx.git"
+    "url": "git+https://github.com/dotenvx/dotenvx.git",
+    "directory": "dotenvx-nodejs"
   },
   "main": "index.cjs",
   "types": "index.d.ts",
@@ -51,7 +52,7 @@
   },
   "scripts": {
     "test": "node scripts/test.cjs",
-    "testshell": "shellspec --shell /bin/bash",
+    "testshell": "cd .. && shellspec --shell /bin/bash",
     "version": "node scripts/version.cjs",
     "release:check": "npm test && npm run pack:check",
     "pack:check": "node scripts/check-package.cjs"
