@@ -1,6 +1,0 @@
-[submodule "phpdotenvx"]
-	path = phpdotenvx
-	url = https://github.com/dotenvx/phpdotenvx.git
-[submodule "phpdotenvx-ext"]
-	path = phpdotenvx-ext
-	url = https://github.com/dotenvx/phpdotenvx-ext.git
