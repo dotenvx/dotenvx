@@ -4,6 +4,8 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+## 5.1.15 (2026-12-04)
+
 - Publish the Ruby and Rails gems from the main dotenvx repository using Ruby-specific release tags.
 
 ## 5.1.14 (2026-12-03)
