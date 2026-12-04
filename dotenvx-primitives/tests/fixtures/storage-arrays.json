@@ -1,0 +1,340 @@
+[
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": []
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "encrypted:example",
+        "plain"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "",
+        "encrypted:example"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "plain"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": []
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "encrypted:example",
+        "plain"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"any\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "plain"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": []
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "encrypted:example",
+        "plain"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "",
+        "encrypted:example"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "plain"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE",
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": []
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "encrypted:example",
+        "plain"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "plain"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE",
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": []
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "encrypted:example",
+        "plain"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = false\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "plain"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": []
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "encrypted:example",
+        "plain"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE",
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nrequired = true\nstorage = \"plaintext\"\nenv.\"TOKEN\" = {}",
+    "values": {
+      "TOKEN": [
+        "plain",
+        "plain"
+      ]
+    },
+    "codes": []
+  },
+  {
+    "source": "strict = true\nrequired = true\nenv.\"TOKEN\" = {}",
+    "values": {},
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"",
+    "values": {
+      "UNDECLARED": [
+        "plain",
+        "encrypted:example"
+      ]
+    },
+    "codes": [
+      "INVALID_STORAGE"
+    ]
+  }
+]

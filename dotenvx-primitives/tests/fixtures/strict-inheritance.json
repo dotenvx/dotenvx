@@ -1,0 +1,102 @@
+[
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = false }",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = true }",
+    "wildcard": false,
+    "token": true
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".strict = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = false }\nfiles.\".env\".strict = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = true }\nfiles.\".env\".strict = false",
+    "wildcard": false,
+    "token": true
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".strict = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = false }\nfiles.\".env\".strict = true",
+    "wildcard": true,
+    "token": false
+  },
+  {
+    "source": "strict = false\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = true }\nfiles.\".env\".strict = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = false }",
+    "wildcard": true,
+    "token": false
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = true }",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".strict = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = false }\nfiles.\".env\".strict = false",
+    "wildcard": false,
+    "token": false
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = true }\nfiles.\".env\".strict = false",
+    "wildcard": false,
+    "token": true
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\" }\nfiles.\".env\".strict = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = false }\nfiles.\".env\".strict = true",
+    "wildcard": true,
+    "token": false
+  },
+  {
+    "source": "strict = true\nstorage = \"encrypted\"\nenv.\"TOKEN\" = { type = \"integer\", strict = true }\nfiles.\".env\".strict = true",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = true\nenv.\"TOKEN\" = { strict = false }\nfiles.\".env\".env.\"TOKEN\" = { strict = true }",
+    "wildcard": true,
+    "token": true
+  },
+  {
+    "source": "strict = false\nenv.\"TOKEN\" = { strict = true }\nfiles.\".env\".env.\"TOKEN\" = { strict = false }",
+    "wildcard": false,
+    "token": false
+  }
+]

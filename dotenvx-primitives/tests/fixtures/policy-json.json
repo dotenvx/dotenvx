@@ -1,0 +1,519 @@
+[
+  {
+    "name": "omitted defaults",
+    "source": "env.\"TOKEN\" = {}",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "TOKEN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "explicit false",
+    "source": "redacted = false\nenv.\"TOKEN\" = {}",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "TOKEN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "explicit true",
+    "source": "redacted = true\nstrict = true\nenv.\"TOKEN\" = {}",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": true
+          }
+        },
+        "TOKEN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "true and per-key exceptions",
+    "source": "redacted = true\nenv.\"TOKEN\" = {}\nenv.\"FILE\" = {}\nenv.\"PLAIN\" = { redacted = false }\nenv.\"OPTIONAL\" = { optional = true }",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": true
+          }
+        },
+        "TOKEN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": true
+          }
+        },
+        "FILE": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": true
+          }
+        },
+        "PLAIN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "OPTIONAL": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "per-key true",
+    "source": "env.\"TOKEN\" = {}\nenv.\"PORT\" = { type = \"port\", min = 1000, max = 9000 }\nenv.\"MODE\" = { enum = [\"dev\", \"prod\"] }",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "TOKEN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "PORT": {
+          "env": {
+            "type": "port",
+            "min": "1000",
+            "max": "9000",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "MODE": {
+          "env": {
+            "type": "string",
+            "enum": [
+              "dev",
+              "prod"
+            ],
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "file override",
+    "source": "env.\"TOKEN\" = {}\nfiles.\".env.production\".strict = true\nfiles.\".env.production\".env.\"TOKEN\" = {}\nfiles.\".env.production\".env.\"FILE\" = {}\nfiles.\".env.production\".env.\"SECRET\" = {}",
+    "file": ".env.production",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "TOKEN": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "FILE": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "SECRET": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "all types and string bounds",
+    "source": "env.\"STRING\" = { min = 2 }\nenv.\"INTEGER\" = { type = \"integer\", max = 99 }\nenv.\"BOOLEAN\" = { type = \"boolean\" }\nenv.\"URL\" = { type = \"url\" }\nenv.\"EMAIL\" = { type = \"email\" }\nenv.\"IP\" = { type = \"ip\" }",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "STRING": {
+          "env": {
+            "type": "string",
+            "min": "2",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "INTEGER": {
+          "env": {
+            "type": "integer",
+            "max": "99",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "BOOLEAN": {
+          "env": {
+            "type": "boolean",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "URL": {
+          "env": {
+            "type": "url",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "EMAIL": {
+          "env": {
+            "type": "email",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "IP": {
+          "env": {
+            "type": "ip",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "empty policy",
+    "source": "",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "defaults without declarations",
+    "source": "redacted = true\nstrict = true",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": true
+          },
+          "stdout": {
+            "redacted": true
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "explicit required and optional false",
+    "source": "env.\"REQUIRED\" = { required = true }\nenv.\"ALSO_REQUIRED\" = { optional = false }",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "REQUIRED": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "ALSO_REQUIRED": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "root required false with exceptions",
+    "source": "required = false\nenv.\"DEFAULT\" = {}\nenv.\"OVERRIDE\" = { required = true }\nenv.\"ALIAS\" = { optional = false }\nfiles.\".env.production\".env.\"SCOPED\" = {}\nfiles.\".env.production\".env.\"DEFAULT\" = { required = true }",
+    "file": ".env.production",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "DEFAULT": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "OVERRIDE": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "ALIAS": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "SCOPED": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  },
+  {
+    "name": "root required true with exceptions",
+    "source": "required = true\nenv.\"DEFAULT\" = {}\nenv.\"OVERRIDE\" = { required = false }\nenv.\"ALIAS\" = { optional = true }\nfiles.\".env.production\".env.\"SCOPED\" = {}\nfiles.\".env.production\".env.\"DEFAULT\" = { required = false }",
+    "file": ".env.production",
+    "expected": {
+      "keys": {
+        "*": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "DEFAULT": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "OVERRIDE": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "ALIAS": {
+          "env": {
+            "type": "string",
+            "required": false,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        },
+        "SCOPED": {
+          "env": {
+            "type": "string",
+            "required": true,
+            "strict": false
+          },
+          "stdout": {
+            "redacted": false
+          }
+        }
+      }
+    }
+  }
+]
