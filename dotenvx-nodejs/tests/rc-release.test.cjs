@@ -177,7 +177,7 @@ test('download and restore use only verified archives and never mutate the regis
 
 
 test('the public workflow grants publish credentials only after every RC test succeeds', () => {
-  const workflow = fs.readFileSync(path.join(actual, '../.github/workflows/nodejs.yml'), 'utf8')
+  const workflow = fs.readFileSync(path.join(actual, '../.github/workflows/nodejs.yml'), 'utf8').replaceAll('\r\n', '\n')
   const publish = workflow.split('\n  publish:\n')[1]
   assert.ok(publish)
   assert.match(publish, /needs: \[guards, prepare, test\]/)
