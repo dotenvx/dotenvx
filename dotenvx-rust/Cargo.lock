@@ -331,7 +331,7 @@ dependencies = [
 
 [[package]]
 name = "dotenvx-official"
-version = "1.1.6"
+version = "1.1.7"
 dependencies = [
  "dotenvx-primitives",
  "serde",
