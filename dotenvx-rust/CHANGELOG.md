@@ -1,0 +1,48 @@
+# Changelog
+
+## Unreleased
+
+## 1.1.6 (2026-12-03)
+
+- Add built-in ML-KEM-768/AES-256-GCM envelope support through the shared primitives and SDK, including Base64 public keys and private seeds.
+
+## 1.1.5 (2026-11-30)
+
+- Update to dotenvx-primitives 5.0.5 and accept matching Classic and v3 key representations during decryption.
+- Document installation, file selection, and loading encrypted files.
+
+## 1.1.4 (2026-11-23)
+
+- Read configuration from `Dotenv.toml` or `dotenv.toml`. Projects using `Dotenvx.toml` or `dotenvx.toml` must rename the file.
+
+## 1.1.3 (2026-11-22)
+
+- Prefer `Dotenv.toml` and `dotenv.toml` for configuration, with the previous filenames still accepted as fallbacks.
+
+## 1.1.2 (2026-11-22)
+
+- Allow a matching private key in `.env.keys` to decrypt values even when the public key names another custody provider.
+
+## 1.1.1 (2026-11-21)
+
+- Support v3 public keys, private keys, and ciphertext, and match available private keys to their custody providers.
+
+## 1.1.0 (2026-11-14)
+
+- Add environment validation and secret storage policies through `Dotenvx.toml` or `dotenvx.toml`.
+
+## 1.0.4 (2026-11-14)
+
+- Support Armor server-side decryption through the dotenvx CLI. Report key custody in the load summary only when a value needs decryption.
+
+## 1.0.0 (2026-11-13)
+
+- Mark the crate stable and add repository metadata.
+
+## 0.1.2 (2026-11-13)
+
+- Fix the release workflow that stages and verifies the crate for publication.
+
+## 0.1.0 (2026-11-13)
+
+- Publish `dotenvx-official` with `load()` for reading plaintext and encrypted dotenv files into a map.

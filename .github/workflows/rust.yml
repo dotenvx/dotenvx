@@ -1,0 +1,120 @@
+name: rust
+run-name: Rust ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['rust-v*']
+  pull_request:
+    paths: ['dotenvx-rust/**', '.github/workflows/rust.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Rust release tag (rust-vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish after all tests (false only tests)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/rust-v') && github.ref_name) || '' }}
+  RUSTUP_TOOLCHAIN: '1.97.1'
+
+jobs:
+  validate:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: dotenvx-rust
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: rustup show
+      - run: python -m unittest discover -s scripts -p '*_test.py'
+      - run: python scripts/release.py validate
+      - run: cargo fmt --check
+      - run: python scripts/release.py package
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rust-crate
+          path: dotenvx-rust/target/package/*.crate
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: validate
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15, windows-2022]
+    defaults:
+      run:
+        working-directory: dotenvx-rust
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: rustup toolchain install 1.97.1 --profile minimal
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-crate
+          path: dotenvx-rust/dist
+      - name: Test the packaged crate with default and all features
+        run: python scripts/release.py test
+
+  publish:
+    needs: [validate, test]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/rust-v')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    environment: release
+    concurrency: dotenvx-rust-publish
+    permissions:
+      contents: read
+      id-token: write
+    defaults:
+      run:
+        working-directory: dotenvx-rust
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - run: rustup show
+      - uses: actions/download-artifact@v8
+        with:
+          name: rust-crate
+          path: dotenvx-rust/dist
+      - name: Validate tested artifact and check immutable registry version
+        id: upload
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: python scripts/release.py prepare-publish
+      - uses: rust-lang/crates-io-auth-action@v1
+        if: steps.upload.outputs.publish == 'true'
+        id: auth
+      - name: Publish only dotenvx-official using crates.io OIDC
+        if: steps.upload.outputs.publish == 'true'
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
+        run: python scripts/release.py publish
