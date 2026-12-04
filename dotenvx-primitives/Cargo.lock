@@ -390,7 +390,7 @@ dependencies = [
 
 [[package]]
 name = "dotenvx-primitives"
-version = "5.0.6"
+version = "5.0.7"
 dependencies = [
  "base64",
  "ecies",

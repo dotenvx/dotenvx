@@ -1,13 +1,13 @@
 {
   "schema": 1,
   "crate": "dotenvx-primitives",
-  "version": "5.0.6",
-  "tag": "primitives-v5.0.6",
-  "source_commit": "b62812e62d9a6c912c7048b6256d0207078a9ed3",
+  "version": "5.0.7",
+  "tag": "primitives-v5.0.7",
+  "source_commit": "76fe54ed3d2823c0e33a01b01a384116371af2f2",
   "files": {
     "CHANGELOG.md": "e647382cd762f0e9d3b39a0a7c5c3e72e18f0445ee3dd0507d6362a89a76aa06",
-    "Cargo.lock": "6a514dee1dfac8e0ed8e1605879bcaa5ba84159102cf3173deec5612567f1bde",
-    "Cargo.toml": "5c7170cdc3d5884e829a442f043ffbafd64b667675520d3f4ad907c1732b927d",
+    "Cargo.lock": "4314c82c1cb3291507749a8efa38221d34797cbb8c9b6b954af00cb620ef1663",
+    "Cargo.toml": "9e66e39c06c757dd5a1f34bf75b7a36b15271ccb51733cf68b7dd58a95715d03",
     "LICENSE": "2edeb009148c36c249712564871d8297d92094b88e417228e4f3ce7db59ee9ed",
     "README.md": "798c4822401a48cb7f51be304d8ba54a48a4c1aed7de5fd73a1fdcf2a8844ae8",
     "src/crypto/mlkem.rs": "a3814e4f7a296e91e5cbc345871102a6fe64dc828109c15157df9b096dc60b2e",
