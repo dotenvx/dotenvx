@@ -1,0 +1,115 @@
+name: ruby
+run-name: Ruby ${{ inputs.tag || github.ref_name }}
+
+on:
+  push:
+    tags: ['ruby-v*']
+  pull_request:
+    paths: ['dotenvx-ruby/**', '.github/workflows/ruby.yml']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing Ruby release tag (ruby-vX.Y.Z)
+        required: true
+        type: string
+      publish:
+        description: Publish missing gems after validation (false only tests)
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+env:
+  RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/ruby-v') && github.ref_name) || '' }}
+
+jobs:
+  validate:
+    if: github.event.deleted != true
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - run: ruby dotenvx-ruby/tests/release_test.rb
+      - run: ruby dotenvx-ruby/scripts/release.rb manifest
+      - run: ruby dotenvx-ruby/scripts/release.rb download
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - uses: actions/upload-artifact@v7
+        with:
+          name: ruby-gems
+          path: dotenvx-ruby/pkg/*.gem
+          if-no-files-found: error
+          retention-days: 7
+
+  test:
+    needs: validate
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 15
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-22.04, ubuntu-22.04-arm, macos-15-intel, macos-15]
+        ruby: ['3.1', '3.2', '3.3', '3.4']
+        include:
+          - os: ubuntu-22.04
+            platform: x86_64-linux
+          - os: ubuntu-22.04-arm
+            platform: aarch64-linux
+          - os: macos-15-intel
+            platform: x86_64-darwin
+          - os: macos-15
+            platform: arm64-darwin
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: ${{ matrix.ruby }}
+      - uses: actions/download-artifact@v8
+        with:
+          name: ruby-gems
+          path: dotenvx-ruby/pkg
+      - run: ruby dotenvx-ruby/scripts/release.rb verify
+      - name: Install and test the exact prebuilt gem
+        env:
+          GEM_PLATFORM: ${{ matrix.platform }}
+        run: |
+          version=$(ruby -rjson -e 'print JSON.parse(File.read("dotenvx-ruby/release.json")).fetch("version")')
+          gem install --local --no-document "dotenvx-ruby/pkg/dotenvx-$version-$GEM_PLATFORM.gem"
+          ruby dotenvx-ruby/scripts/test-native.rb "$version"
+
+  publish:
+    needs: [validate, test]
+    if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/ruby-v')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
+    runs-on: ubuntu-24.04
+    environment: release
+    concurrency: dotenvx-ruby-publish
+    permissions:
+      contents: read
+      id-token: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.tag || github.ref }}
+          persist-credentials: false
+      - uses: ruby/setup-ruby@v1
+        with:
+          ruby-version: '3.4'
+      - uses: actions/download-artifact@v8
+        with:
+          name: ruby-gems
+          path: dotenvx-ruby/pkg
+      - run: ruby dotenvx-ruby/scripts/release.rb verify
+      - uses: rubygems/configure-rubygems-credentials@dc5a8d8553e6ee01fc26761a49e99e733d17954a # v2.1.0
+      - name: Publish gems using RubyGems OIDC
+        env:
+          PUBLISH: ${{ inputs.publish }}
+        run: ruby dotenvx-ruby/scripts/release.rb publish

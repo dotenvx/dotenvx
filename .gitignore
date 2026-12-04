@@ -28,9 +28,6 @@ spec/tmp/*
 !spec/tmp/.gitkeep
 llms.txt
 
-# Downloaded-binary startup benchmark results
-benchmark-results/
-
 # 3.x SDK launcher is source; native builds stay local.
 !bin/dotenvx.cjs
 /native/
