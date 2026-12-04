@@ -11,12 +11,15 @@ permissions:
   contents: read
 
 # Native addons and fallback CLIs are distributed as platform packages.
-# This repository tests the small npm wrapper against those exact artifacts.
-# Publication and standalone distribution cutover are intentionally pending.
+# Test published dependencies before the first handoff, then test verified
+# local RC assets. RC publication is handled separately by nodejs.yml.
 jobs:
   sdk:
     runs-on: ${{ matrix.os }}
     timeout-minutes: 15
+    defaults:
+      run:
+        working-directory: dotenvx-nodejs
     strategy:
       fail-fast: false
       matrix:
@@ -29,10 +32,11 @@ jobs:
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version: ${{ matrix.node }}
-      - run: npm ci --ignore-scripts --include=optional
-      - run: npm run release:check
+      - run: node scripts/verify-sdk.cjs
+        env:
+          GH_TOKEN: ${{ github.token }}
       - run: npm pack --ignore-scripts
       - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: npm-core-${{ matrix.os }}-node${{ matrix.node }}
-          path: '*.tgz'
+          path: 'dotenvx-nodejs/*.tgz'

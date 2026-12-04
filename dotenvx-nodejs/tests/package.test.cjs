@@ -26,7 +26,8 @@ test('packed SDK installs without lifecycle scripts and exposes CJS, ESM, preloa
   env.npm_config_cache = path.join(cwd, 'npm-cache')
   env.DOTENV_QUIET = 'true'
   env.DOTENVX_NO_TELEMETRY = 'true'
-  const publishedPlatforms = process.env.DOTENVX_TEST_PUBLISHED_PLATFORMS === 'true' || !fs.existsSync(path.join(packageRoot, 'native'))
+  const platformArchive = process.env.DOTENVX_TEST_PLATFORM_ARCHIVE
+  const publishedPlatforms = !platformArchive && (process.env.DOTENVX_TEST_PUBLISHED_PLATFORMS === 'true' || !fs.existsSync(path.join(packageRoot, 'native')))
   const archive = process.env.DOTENVX_TEST_CORE_ARCHIVE
   const packed = JSON.parse(run(npm, ['pack', ...(archive ? [archive] : []), '--ignore-scripts', '--json', '--pack-destination', cwd], packageRoot, env).stdout)[0]
   const files = packed.files.map(file => file.path)
@@ -39,13 +40,13 @@ test('packed SDK installs without lifecycle scripts and exposes CJS, ESM, preloa
   const platform = currentPlatform()
   let nativePacked
   if (!publishedPlatforms) {
-    const nativeDirectory = packagePlatform({ output: path.join(cwd, 'packages') })
+    const nativeDirectory = platformArchive || packagePlatform({ output: path.join(cwd, 'packages') })
     nativePacked = JSON.parse(run(npm, ['pack', nativeDirectory, '--ignore-scripts', '--json', '--pack-destination', cwd], packageRoot, env).stdout)[0]
     assert.ok(nativePacked.files.some(file => file.path === 'dotenvx.node'))
     const executableFile = nativePacked.files.find(file => file.path === (process.platform === 'win32' ? 'dotenvx.exe' : 'dotenvx'))
     assert.ok(executableFile)
     if (process.platform !== 'win32') assert.ok(executableFile.mode & 0o111)
-    const nativeManifest = JSON.parse(fs.readFileSync(path.join(nativeDirectory, 'package.json'), 'utf8'))
+    const nativeManifest = platformArchive ? JSON.parse(require('node:child_process').execFileSync('tar', ['-xOf', platformArchive, 'package/package.json'], { encoding: 'utf8' })) : JSON.parse(fs.readFileSync(path.join(nativeDirectory, 'package.json'), 'utf8'))
     validateArtifact(path.join(cwd, nativePacked.filename), platforms[platform])
     assert.throws(() => validateArtifact(path.join(cwd, nativePacked.filename), { ...platforms[platform], cpu: 'unsupported' }), /unexpected cpu/)
     assert.equal(nativeManifest.name, platforms[platform].name)

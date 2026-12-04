@@ -28,8 +28,7 @@ spec/tmp/*
 !spec/tmp/.gitkeep
 llms.txt
 
-# 3.x SDK launcher is source; native builds stay local.
-!bin/dotenvx.cjs
+# Local build artifacts
 /native/
 /target/
 /*.tgz
