@@ -31,6 +31,9 @@ if (!fs.existsSync(archive)) {
 const inspected = release.inspect(archive, pkg.version)
 if (staged) release.verify(archive)
 else if (!Buffer.from(release.compiledBody()).equals(inspected.body)) throw new Error('Bootstrap bundle differs from current source')
+// Restore only validated runtime files for local use and ordinary npm pack.
+fs.mkdirSync(path.join(root, 'dist'), { recursive: true })
+for (const file of release.packageFiles.filter(file => file.startsWith('dist/'))) fs.writeFileSync(path.join(root, file), inspected.contents[file], { mode: 0o644 })
 if (!process.argv.includes('--runtime-only')) execFileSync(process.execPath, ['--test', path.join(root, 'tests/release.test.cjs')], { stdio: 'inherit' })
 if (!process.argv.includes('--prepare')) {
   const temporary = fs.mkdtempSync(path.join(os.tmpdir(), 'next-env-install-'))

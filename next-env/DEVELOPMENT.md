@@ -7,6 +7,7 @@ Run `npm ci --ignore-scripts`, then `npm run release:check` in this folder.
 Before the first source handoff, checks use the existing exact npm version's
 native addons and rebuild this folder's JavaScript. This mode cannot publish.
 After a handoff, checks download and verify the exact release tarball instead.
+Checks also restore the validated runtime files into ignored `dist/` for local use.
 
 The upstream build tests five native platforms, syncs only this folder's runtime
 snapshot, uploads the verified npm tarball, and atomically pushes `main` and
