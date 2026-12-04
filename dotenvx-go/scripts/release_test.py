@@ -1,9 +1,12 @@
 import json
+import sys
+sys.dont_write_bytecode = True
 from pathlib import Path
 import shutil
 import tempfile
 from types import SimpleNamespace
 import unittest
+from zipfile import ZipFile
 from unittest.mock import patch
 
 import release
@@ -20,6 +23,10 @@ class ReleaseTests(unittest.TestCase):
         self.tests = self.base / 'private-tests/dotenvx-go/load_test.go'
         for folder in (self.root, self.source, self.tests.parent):
             folder.mkdir(parents=True)
+        for file in release.POLICY:
+            destination = self.root / file
+            destination.parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(release.ROOT / file, destination)
         for file in release.SOURCES:
             shutil.copyfile(release.ROOT / file, self.source / file)
         shutil.copyfile(release.ROOT / 'native_unsupported_test.go', self.root / 'native_unsupported_test.go')
@@ -52,6 +59,69 @@ class ReleaseTests(unittest.TestCase):
         with self.assertRaisesRegex(ValueError, 'differ from'):
             release.validate(self.root)
 
+    def test_extra_go_native_embed_and_nested_module_files_are_rejected(self):
+        for name in ('unexpected.go', 'extra_test.go', 'extra_linux_amd64.go',
+                     'extra.s', 'extra.h', 'testdata/hidden.txt', 'scripts/extra.go',
+                     'scripts/go.mod', 'lib/linux_amd64/extra.syso'):
+            with self.subTest(name=name):
+                file = self.root / name
+                file.write_text('unexpected input')
+                try:
+                    with self.assertRaisesRegex(ValueError, 'Unexpected module files'):
+                        release.validate(self.root)
+                    with self.assertRaises(ValueError):
+                        release.write_module_zip(self.root, self.base / 'module.zip', 'v1.1.8')
+                    with patch.object(release.subprocess, 'check_output') as git, patch.object(release, 'existing_ref') as refs:
+                        with self.assertRaises(ValueError):
+                            release.prepare_publish(self.root, self.env(), read=refs)
+                        git.assert_not_called()
+                        refs.assert_not_called()
+                finally:
+                    file.unlink()
+        nested = self.root / 'nested'
+        nested.mkdir()
+        (nested / 'go.mod').write_text('module example.com/nested')
+        with self.assertRaisesRegex(ValueError, 'Unexpected module directory'):
+            release.validate(self.root)
+
+    def test_full_tree_zip_and_download_verification(self):
+        destination = self.base / 'module.zip'
+        release.write_module_zip(self.root, destination, 'v1.1.8')
+        prefix = f'{release.MODULE}@v1.1.8/'
+        with ZipFile(destination) as archive:
+            self.assertEqual({name.removeprefix(prefix) for name in archive.namelist()},
+                             set(release.FILES) | {'release.json'})
+            self.assertEqual(archive.read(prefix + 'release.json'), (self.root / 'release.json').read_bytes())
+            extracted = self.base / 'extracted'
+            archive.extractall(extracted)
+        downloaded = extracted / f'{release.MODULE}@v1.1.8'
+        release.verify_download(self.root, downloaded, self.data)
+        for name in ('extra.go', 'scripts/extra.go', 'testdata/extra.txt'):
+            file = downloaded / name
+            file.write_text('unvalidated published content')
+            with self.assertRaisesRegex(ValueError, 'Unexpected module files'):
+                release.verify_download(self.root, downloaded, self.data)
+            file.unlink()
+        (downloaded / 'DEVELOPMENT.md').write_text('changed policy')
+        with self.assertRaisesRegex(ValueError, 'differ from'):
+            release.verify_download(self.root, downloaded, self.data)
+        shutil.copyfile(self.root / 'DEVELOPMENT.md', downloaded / 'DEVELOPMENT.md')
+        file = downloaded / 'release.json'
+        file.write_text(file.read_text() + ' ')
+        with self.assertRaisesRegex(ValueError, 'differs from'):
+            release.verify_download(self.root, downloaded, self.data)
+
+    def test_links_and_unexpected_directories_cannot_hide_inputs(self):
+        for name, target in [('extra.go', self.source / 'dotenvx.go'), ('linked', self.source)]:
+            file = self.root / name
+            file.symlink_to(target)
+            with self.assertRaisesRegex(ValueError, 'regular module file'):
+                release.validate(self.root)
+            file.unlink()
+        (self.root / '.hidden').mkdir()
+        with self.assertRaisesRegex(ValueError, 'Unexpected module directory'):
+            release.validate(self.root)
+
     def test_missing_lfs_thin_archives_and_wrong_module_fail_before_staging(self):
         original = (self.root / 'release.json').read_bytes()
         file = self.libraries / 'linux_arm64/libdotenvx_go_native.a'
@@ -82,13 +152,12 @@ class ReleaseTests(unittest.TestCase):
             release.validate(self.root)
 
     def test_staging_preserves_public_policy_and_other_sdks(self):
-        protected = self.root / 'scripts/policy.py'
-        protected.parent.mkdir()
-        protected.write_text('public policy')
+        protected = self.root / 'scripts/release.py'
+        original = protected.read_bytes()
         sibling = self.base / 'README.md'
         sibling.write_text('root readme')
         release.stage(self.source, self.libraries, self.tests, '1.1.8', 'a' * 40, self.root)
-        self.assertEqual(protected.read_text(), 'public policy')
+        self.assertEqual(protected.read_bytes(), original)
         self.assertEqual(sibling.read_text(), 'root readme')
 
     def test_publication_requires_exact_stage_ref_workflow_and_commit(self):
@@ -125,6 +194,17 @@ class ReleaseTests(unittest.TestCase):
             release.publish(self.root)
         self.assertEqual(len(calls), 1)
         self.assertEqual(calls[0][0][0], 'go')
+
+    def test_publication_download_cannot_silently_include_an_extra_go_file(self):
+        downloaded = self.base / 'downloaded'
+        shutil.copytree(self.root, downloaded)
+        (downloaded / 'unexpected.go').write_text('package dotenvx\n')
+        def run(args, **kwargs):
+            self.assertEqual(args[0], 'go')  # A matching immutable tag already exists.
+            return SimpleNamespace(returncode=0, stdout=json.dumps({'Dir': str(downloaded)}))
+        with patch.object(release, 'prepare_publish', return_value=(self.data, self.commit, False)), patch.object(release.subprocess, 'run', side_effect=run):
+            with self.assertRaisesRegex(ValueError, 'Unexpected module files'):
+                release.publish(self.root)
 
     def test_bootstrap_native_snapshot_cannot_create_a_release_tag(self):
         data = json.loads((self.root / 'release.json').read_text())

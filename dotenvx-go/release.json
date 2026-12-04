@@ -6,6 +6,11 @@
   "module_tag": "dotenvx-go/v1.1.7",
   "source_commit": "efbec0432855ae13af7abfc4b74bfca194ae8fd5",
   "files": {
+    ".gitattributes": "137b0ae90000cec478ba04d96ab9cb3895bd9deb6ae7f1f2c188dcff363cf9ff",
+    ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
+    "DEVELOPMENT.md": "266de9d768fbbd1de8f315cd078dbf408dd230cdafb178788e1bf38bb41702f3",
+    "scripts/release.py": "390009f99a3b0dfdd06cfc56d81a434ba43d161f6afdcf81ac2a660e6842fd81",
+    "scripts/release_test.py": "3d612db35bd8398a98a1ead9f2a99620d5e2113e532bd6c47938e09fad866226",
     "go.mod": "769ca5125d5b072ce1e4444f3741398f79c2133db88a6f46e7faeda83498880e",
     "dotenvx.go": "174e92ee07a9aaf31b317bb953bd3bf42f0be17b06b7a48db12e509537a0a2c1",
     "native.go": "2e5570dba76494964265424d8e77e8b40204e4cc344b96aeb9965c56d6764e38",

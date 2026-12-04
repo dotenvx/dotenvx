@@ -7,16 +7,21 @@ import re
 import shutil
 import subprocess
 import sys
+
 import tempfile
 import time
 from zipfile import ZipFile, ZIP_DEFLATED
+
+# Keep validation and test runs from adding files to the module tree.
+sys.dont_write_bytecode = True
 
 ROOT = Path(__file__).resolve().parents[1]
 REPOSITORY = "dotenvx/dotenvx"
 MODULE = "github.com/dotenvx/dotenvx/dotenvx-go"
 PLATFORMS = ["darwin_amd64", "darwin_arm64", "linux_amd64", "linux_arm64"]
 SOURCES = ["go.mod", "dotenvx.go", "native.go", "native_unsupported.go", "README.md", "CHANGELOG.md", "LICENSE"]
-FILES = SOURCES + ["load_test.go", "native_unsupported_test.go", "testdata/encrypted.json", "testdata/mlkem768.json"] + [f"lib/{platform}/libdotenvx_go_native.a" for platform in PLATFORMS]
+POLICY = [".gitattributes", ".gitignore", "DEVELOPMENT.md", "scripts/release.py", "scripts/release_test.py"]
+FILES = POLICY + SOURCES + ["load_test.go", "native_unsupported_test.go", "testdata/encrypted.json", "testdata/mlkem768.json"] + [f"lib/{platform}/libdotenvx_go_native.a" for platform in PLATFORMS]
 
 
 def digest(file):
@@ -28,7 +33,30 @@ def version(value):
         raise ValueError("Expected a stable Go v0/v1 version; v2 needs a /v2 module path")
 
 
+def tree_files(root):
+    """Inventory the actual tree; never follow links or silently omit inputs."""
+    root = Path(root)
+    if root.is_symlink() or not root.is_dir():
+        raise ValueError("Expected a regular module directory")
+    files = []
+    directories = {parent.as_posix() for file in FILES for parent in Path(file).parents}
+    for candidate in root.rglob("*"):
+        name = candidate.relative_to(root).as_posix()
+        if candidate.is_symlink() or not (candidate.is_file() or candidate.is_dir()):
+            raise ValueError(f"Expected a regular module file or directory: {name}")
+        if candidate.is_dir():
+            if name not in directories:
+                raise ValueError(f"Unexpected module directory: {name}")
+        else:
+            files.append(name)
+    return sorted(files)
+
+
 def source_files(root):
+    actual_tree = set(tree_files(root))
+    unexpected = actual_tree - set(FILES) - {"release.json"}
+    if unexpected:
+        raise ValueError(f"Unexpected module files: {', '.join(sorted(unexpected))}")
     actual = []
     for file in FILES:
         candidate = root / file
@@ -96,6 +124,23 @@ def stage(source, libraries, tests, release_version, commit, root=ROOT):
     return data
 
 
+def write_module_zip(root, destination, module_version):
+    # Inventory the real module tree, including policy, docs and release.json.
+    # Validation rejects every extra file instead of hiding it from consumers.
+    validate(root)
+    with ZipFile(destination, "w", ZIP_DEFLATED) as archive:
+        for file in tree_files(root):
+            archive.write(root / file, f"{MODULE}@{module_version}/{file}")
+
+
+def verify_download(root, downloaded, data):
+    # Go's proxy packages the real repository subtree, not our old file list.
+    # Check the full downloaded inventory and the manifest itself as well.
+    downloaded_data = validate(downloaded)
+    if downloaded_data != data or digest(downloaded / "release.json") != digest(root / "release.json"):
+        raise ValueError("Published Go module differs from the tested snapshot")
+
+
 def test_install(root=ROOT):
     root = Path(root)
     data = validate(root, os.environ.get("RELEASE_TAG") or None)
@@ -106,9 +151,7 @@ def test_install(root=ROOT):
         proxy.mkdir(parents=True)
         (proxy / f"{v}.info").write_text(json.dumps({"Version": v, "Time": "2026-01-01T00:00:00Z"}))
         (proxy / f"{v}.mod").write_bytes((root / "go.mod").read_bytes())
-        with ZipFile(proxy / f"{v}.zip", "w", ZIP_DEFLATED) as archive:
-            for file in FILES:
-                archive.write(root / file, f"{MODULE}@{v}/{file}")
+        write_module_zip(root, proxy / f"{v}.zip", v)
         consumer = base / "consumer"
         consumer.mkdir()
         (consumer / "go.mod").write_text(f"module go-release-consumer\n\ngo 1.22\n\nrequire {MODULE} {v}\n")
@@ -170,8 +213,7 @@ def publish(root=ROOT):
             result = subprocess.run(["go", "mod", "download", "-json", f"{MODULE}@v{data['version']}"], cwd=root, env=env, capture_output=True, text=True)
             if result.returncode == 0:
                 downloaded = Path(json.loads(result.stdout)["Dir"])
-                if any(digest(downloaded / file) != checksum for file, checksum in data["files"].items()):
-                    raise ValueError("Published Go module differs from the tested snapshot")
+                verify_download(root, downloaded, data)
                 print(f"Verified published {MODULE}@v{data['version']}")
                 return
             time.sleep(5)

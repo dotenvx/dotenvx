@@ -27,3 +27,5 @@ matching staging tag with publish=true. Existing module tags cannot be moved.
 If proxy propagation fails after tag creation, rerun the same workflow.
 
 Go native archives omit embedded LLVM bitcode metadata so current Go cgo security checks accept them. Native machine code and external symbols are retained. The initial snapshot uses the verified v1.1.7 module archives with this metadata removed; its manifest records the original module checksums and transformation.
+
+Release validation inventories the entire module tree and rejects unlisted files, directories and symlinks, including additional Go, assembly, native and embedded data inputs. The manifest hashes runtime files, tests, documentation and release policy; the test proxy zip includes the full validated tree and manifest. Download verification checks the same inventory and exact manifest bytes. Run policy tests with `python3 -B -m unittest discover -s scripts -p "*_test.py"` (as CI does) to prevent Python bytecode from modifying the tree. Release entry points also disable bytecode generation for their imports.
