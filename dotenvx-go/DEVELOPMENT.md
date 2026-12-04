@@ -25,3 +25,5 @@ the same files. No registry token or trusted-publisher configuration is needed.
 Manual runs default to `publish=false`; publication retries must run from the
 matching staging tag with publish=true. Existing module tags cannot be moved.
 If proxy propagation fails after tag creation, rerun the same workflow.
+
+Go native archives omit embedded LLVM bitcode metadata so current Go cgo security checks accept them. Native machine code and external symbols are retained. The initial snapshot uses the verified v1.1.7 module archives with this metadata removed; its manifest records the original module checksums and transformation.
