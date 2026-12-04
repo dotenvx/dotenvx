@@ -1,0 +1,7 @@
+/dist/
+/.pypi-upload/
+__pycache__/
+*.py[cod]
+*.so
+*.pyd
+.pytest_cache/
