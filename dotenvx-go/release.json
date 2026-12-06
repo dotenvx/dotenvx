@@ -1,10 +1,10 @@
 {
   "schema": 1,
   "module": "github.com/dotenvx/dotenvx/dotenvx-go",
-  "version": "1.1.8",
-  "tag": "go-v1.1.8",
-  "module_tag": "dotenvx-go/v1.1.8",
-  "source_commit": "cff5a46b3237d28189f11d22a656487e062ac52e",
+  "version": "1.1.9",
+  "tag": "go-v1.1.9",
+  "module_tag": "dotenvx-go/v1.1.9",
+  "source_commit": "5149569dd410ceb38f1f53df7daa34f59d08c788",
   "files": {
     ".gitattributes": "137b0ae90000cec478ba04d96ab9cb3895bd9deb6ae7f1f2c188dcff363cf9ff",
     ".gitignore": "32dae3052f331ee34d628ef535709b301259a45df7c7522c4d35dcf49873f00b",
@@ -16,15 +16,15 @@
     "native.go": "2e5570dba76494964265424d8e77e8b40204e4cc344b96aeb9965c56d6764e38",
     "native_unsupported.go": "1990e9b8bdee5268a054d53a8f200d26f712998b6657cbc00a3e4afaa0278bc3",
     "README.md": "e5f1bba52d19d0efe6d8eb5ef7ec679d6a354641a9c6b6d778d93c7fe2603fa9",
-    "CHANGELOG.md": "f51b550fe4f1f5e4a558e3cb0d46d29b3d730dd5e7588051f434f5111f23667c",
+    "CHANGELOG.md": "75accbea66dc127df71eb37296eeca9ff42f2b808285501f8314e423311e3bb3",
     "LICENSE": "2edeb009148c36c249712564871d8297d92094b88e417228e4f3ce7db59ee9ed",
     "load_test.go": "6517f8c33883c3d7439000c7fbcf934999c4e20aafa55d9ab5e8b3379ccb268d",
     "native_unsupported_test.go": "068e6762a7e6a080fe42e9632ac54dcacddf3fa51ef703ba98b80eaab443ad2f",
     "testdata/encrypted.json": "8464a0a6a242b7097ccf73ebb8bee0e2b3c3b18f1116575b9551868d78704086",
     "testdata/mlkem768.json": "43221b2b14ee27a09008d8238e6ecbe148b8f68771e0c12d3ebe1f05b851b1b9",
-    "lib/darwin_amd64/libdotenvx_go_native.a": "33ca2f92572150973a658724cb54d538bac569f6c74daa7eadf8c2238c374d9e",
-    "lib/darwin_arm64/libdotenvx_go_native.a": "6a8579d10ed6b967630261b2b1e6e06fe31e78d87a334db5be578e0a9fdca986",
-    "lib/linux_amd64/libdotenvx_go_native.a": "7b40a16d86890ed0a1f512c2c367e93776ce9f548c335f24215da52523c16f97",
-    "lib/linux_arm64/libdotenvx_go_native.a": "667a2eba7a153e3a8614538a3d8f8c9a112f6b5d6f6d622e847fb11f722f7741"
+    "lib/darwin_amd64/libdotenvx_go_native.a": "f7dabdbf5742a8fd48d0bc38e4484ace871cc3998d86f5e9b49e7a887f22fbab",
+    "lib/darwin_arm64/libdotenvx_go_native.a": "aa935a683bff2adbfbbd0d693a4e0a6a76174f3cb7767b755e1d231d78a586b4",
+    "lib/linux_amd64/libdotenvx_go_native.a": "aa1ed25a4582c9d109f0114ba7839f6569cdaf22e17a4b8d4b134b0afe8f08b3",
+    "lib/linux_arm64/libdotenvx_go_native.a": "ff1266a10affb338a02d0c6ee344536d5f76cefdc9183c65cc824ffb03d8ce59"
   }
 }

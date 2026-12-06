@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.9 (2026-12-06)
+
+- Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
+
 - Move the module to `github.com/dotenvx/dotenvx/dotenvx-go`. Update existing imports from `github.com/dotenvx/dotenvx-go`; the `dotenvx` package name and API remain unchanged.
 
 ## 1.1.7 (2026-12-03)
