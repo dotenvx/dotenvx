@@ -150,5 +150,12 @@ class ReleaseTests(unittest.TestCase):
         self.assertLess(publish.index("prepare-publish"), publish.index("crates-io-auth-action"))
 
 
+    def test_accepted_upload_does_not_poll_the_registry(self):
+        with patch.object(release, "prepare_publish", return_value=True), patch.object(release.subprocess, "run") as run, patch.object(release, "registry_version", side_effect=AssertionError("must not poll")), patch.object(release.sys, "argv", ["release.py", "publish"]):
+            release.main()
+        self.assertEqual(run.call_count, 1)
+        self.assertEqual(run.call_args.args[0][0:2], ["cargo", "publish"])
+
+
 if __name__ == "__main__":
     unittest.main()

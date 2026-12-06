@@ -21,6 +21,8 @@ permissions:
   contents: read
 
 env:
+  NPM_CONFIG_FETCH_RETRIES: '0'
+  NPM_CONFIG_FETCH_TIMEOUT: '30000'
   RELEASE_TAG: ${{ inputs.tag || (startsWith(github.ref, 'refs/tags/next-env-v') && github.ref_name) || '' }}
 
 jobs:
@@ -112,3 +114,7 @@ jobs:
         env:
           PUBLISH: ${{ inputs.publish }}
         run: node scripts/release.cjs publish
+      - name: Record accepted publication
+        run: |
+          echo 'Upload/tag accepted. Registry visibility may lag.' >> "$GITHUB_STEP_SUMMARY"
+          echo '[Verify availability later (no polling)](https://github.com/dotenvx/dotenvx/actions/workflows/verify-release.yml)' >> "$GITHUB_STEP_SUMMARY"

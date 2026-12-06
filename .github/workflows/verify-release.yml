@@ -1,0 +1,122 @@
+name: Verify public release
+run-name: Verify ${{ inputs.package }} ${{ inputs.version }}
+
+on:
+  workflow_dispatch:
+    inputs:
+      package:
+        description: Published package to check once
+        type: choice
+        options: [cli, nodejs, next-env, go, primitives, rust, python, ruby]
+        required: true
+      version:
+        description: Exact published version (no tag prefix)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  DOTENVX_NO_TELEMETRY: 'true'
+  DOTENVX_NO_ARMOR: 'true'
+
+jobs:
+  versions:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 2
+    steps:
+      - name: Validate exact version
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          python3 - <<'PYTHON'
+          import os, re
+          if not re.fullmatch(r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-[0-9A-Za-z.-]+)?", os.environ['VERSION']):
+              raise ValueError('Use an exact version, without a tag prefix')
+          PYTHON
+
+  registry:
+    needs: versions
+    if: inputs.package != 'cli'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.13'
+      - name: Check registry contents once against the tagged manifest
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PACKAGE: ${{ inputs.package }}
+          VERSION: ${{ inputs.version }}
+        run: python .github/scripts/verify-release.py "$PACKAGE" "$VERSION"
+
+  curl:
+    needs: versions
+    if: inputs.package == 'cli'
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-24.04, macos-15]
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Install through the public dotenvx.sh version bridge
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/postrelease-curl"
+          curl -fsS --retry 0 --connect-timeout 10 --max-time 30 \
+            "https://dotenvx.sh?version=$RELEASE_VERSION&build=default" -o "$RUNNER_TEMP/postrelease-install.sh"
+          sh "$RUNNER_TEMP/postrelease-install.sh" --directory="$RUNNER_TEMP/postrelease-curl"
+      - name: Check the installed CLI
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node .github/scripts/test-postrelease.cjs "$RELEASE_VERSION" "$RUNNER_TEMP/postrelease-curl/dotenvx"
+
+  windows-download:
+    needs: versions
+    if: inputs.package == 'cli'
+    runs-on: windows-2022
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          package-manager-cache: false
+      - name: Download and verify the public Windows ZIP
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: |
+          $name = "dotenvx-$env:RELEASE_VERSION-windows-x86_64.zip"
+          $url = "https://install.dotenvx.com/install/releases/download/v$env:RELEASE_VERSION/$name"
+          $archive = Join-Path $env:RUNNER_TEMP $name
+          curl.exe -fsSL --retry 0 --connect-timeout 10 --max-time 30 $url -o $archive
+          if ($LASTEXITCODE -ne 0) { throw 'Windows ZIP download failed' }
+          curl.exe -fsSL --retry 0 --connect-timeout 10 --max-time 30 "$url.sha256" -o "$archive.sha256"
+          if ($LASTEXITCODE -ne 0) { throw 'Windows checksum download failed' }
+          $expected = ((Get-Content "$archive.sha256" -Raw).Trim() -split '\s+')[0]
+          $actual = (Get-FileHash $archive -Algorithm SHA256).Hash
+          if ($expected -notmatch '^[a-fA-F0-9]{64}$' -or $actual -ine $expected) { throw 'Windows ZIP checksum mismatch' }
+          Expand-Archive -Path $archive -DestinationPath "$env:RUNNER_TEMP/postrelease-windows"
+      - name: Check the downloaded CLI
+        shell: pwsh
+        env:
+          RELEASE_VERSION: ${{ inputs.version }}
+        run: node .github/scripts/test-postrelease.cjs $env:RELEASE_VERSION "$env:RUNNER_TEMP/postrelease-windows/dotenvx.exe"
+

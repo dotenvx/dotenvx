@@ -148,7 +148,7 @@ function assertContext (env, pkg) {
   if (!(env.GITHUB_ACTIONS === 'true' && env.GITHUB_REPOSITORY === repository && env.GITHUB_REF === ref && env.RELEASE_TAG === ref.slice(10) && env.GITHUB_WORKFLOW_REF === `${repository}/.github/workflows/next-env.yml@${ref}` && (env.GITHUB_EVENT_NAME === 'push' || env.GITHUB_EVENT_NAME === 'workflow_dispatch' && env.PUBLISH === 'true'))) throw new Error('Publish only from the public next-env.yml workflow at its exact matching tag; manual retries require publish=true')
 }
 function view (spec, field) {
-  try { return JSON.parse(npm(['view', spec, ...(field ? [field] : []), '--json', `--registry=${registry}`, '--prefer-online'])) } catch (error) { if (/E404/.test(String(error.stderr))) return null; throw error }
+  try { return JSON.parse(npm(['view', spec, ...(field ? [field] : []), '--json', `--registry=${registry}`, '--prefer-online', '--fetch-retries=0', '--fetch-timeout=15000'])) } catch (error) { if (/E404/.test(String(error.stderr))) return null; throw error }
 }
 function protectTags (before, after, version, allowLatest = false) {
   const a = { ...before }, b = { ...after }
@@ -156,7 +156,7 @@ function protectTags (before, after, version, allowLatest = false) {
   const sort = tags => JSON.stringify(Object.entries(tags).sort())
   if (sort(a) !== sort(b)) throw new Error('Unexpected npm dist-tag change')
 }
-async function publish ({ directory = root, env = process.env, read = view, runNpm = npm, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), attempts = 40 } = {}) {
+async function publish ({ directory = root, env = process.env, read = view, runNpm = npm } = {}) {
   const pkg = manifest(directory)
   assertContext(env, pkg)
   const archive = path.join(directory, 'artifacts', filename(pkg.version))
@@ -179,15 +179,8 @@ async function publish ({ directory = root, env = process.env, read = view, runN
   protectTags(before, read(name, 'dist-tags'), pkg.version)
   verify(archive, directory, env.RELEASE_TAG)
   runNpm(['publish', archive, '--access', 'public', '--tag', 'latest', '--ignore-scripts', '--provenance', `--registry=${registry}`], { stdio: 'inherit' })
-  for (let i = 0; i < attempts; i++) {
-    const tags = read(name, 'dist-tags')
-    protectTags(before, tags, pkg.version, true)
-    const info = read(`${name}@${pkg.version}`)
-    if (info && (info.name !== name || info.version !== pkg.version || info.dist?.integrity !== hash(archive))) throw new Error('Published package integrity differs')
-    if (info && tags.latest === pkg.version) return
-    await wait(3000)
-  }
-  throw new Error('Publication propagation was not verified; inspect npm before retrying')
+  protectTags(before, read(name, 'dist-tags'), pkg.version, true)
+  console.log(`Accepted ${name}@${pkg.version}; registry availability is checked separately`)
 }
 if (require.main === module) Promise.resolve().then(() => {
   const [command, ...args] = process.argv.slice(2)

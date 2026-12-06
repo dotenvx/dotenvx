@@ -218,3 +218,20 @@ test('stable input cannot change the staged SDK and direct source publication al
   assert.equal(fs.existsSync(path.join(f.base, 'stable-output')), false)
   assert.throws(() => execFileSync(process.execPath, [path.join(actual, 'scripts/rc-release.cjs'), 'refuse-source-publish'], { stdio: 'pipe' }), /Publish only the validated RC archives/)
 })
+
+
+test('all nine accepted uploads finish even while npm still serves stale metadata and tags', async t => {
+  const f = fixture(t); const data = release.releaseManifest(f.root); const state = registryFixture(data)
+  const tags = JSON.parse(JSON.stringify(state.tags)); let reads = 0
+  await execute(f, state, {
+    read: (spec, field) => {
+      reads++
+      if (field === 'dist-tags') return tags[spec]
+      assert.equal(state.calls.length, 0, 'version metadata is only read before publication')
+      return null
+    },
+    runNpm: args => state.calls.push(args)
+  })
+  assert.equal(state.calls.length, 9)
+  assert.ok(reads < 120, 'registry reads stay bounded independently of propagation delay')
+})

@@ -176,35 +176,26 @@ class ReleaseTests(unittest.TestCase):
                 with self.assertRaisesRegex(ValueError, 'immutable Go module tag'):
                     release.prepare_publish(self.root, self.env(), lambda tag: existing)
 
-    def test_only_final_module_ref_is_created_then_real_proxy_is_verified(self):
+    def test_only_final_module_ref_is_created_without_waiting_for_proxy(self):
         calls = []
         def run(args, **kwargs):
             calls.append((args, kwargs))
-            if args[0] == 'go':
-                self.assertEqual(kwargs['env']['GOSUMDB'], 'sum.golang.org')
-                self.assertEqual(kwargs['env']['GOPROXY'], 'https://proxy.golang.org')
-                return SimpleNamespace(returncode=0, stdout=json.dumps({'Dir': str(self.root)}))
             return SimpleNamespace(returncode=0)
         with patch.object(release, 'prepare_publish', return_value=(self.data, self.commit, True)), patch.object(release.subprocess, 'run', side_effect=run):
             release.publish(self.root)
         self.assertEqual(calls[0][0], ['gh', 'api', 'repos/dotenvx/dotenvx/git/refs', '--method', 'POST', '-f', 'ref=refs/tags/dotenvx-go/v1.1.8', '-f', f'sha={self.commit}'])
-        self.assertEqual(calls[1][0][-1], 'github.com/dotenvx/dotenvx/dotenvx-go@v1.1.8')
+        self.assertEqual(len(calls), 1)  # Publication never waits for the proxy.
         calls.clear()
         with patch.object(release, 'prepare_publish', return_value=(self.data, self.commit, False)), patch.object(release.subprocess, 'run', side_effect=run):
             release.publish(self.root)
-        self.assertEqual(len(calls), 1)
-        self.assertEqual(calls[0][0][0], 'go')
+        self.assertEqual(calls, [])  # Matching immutable tag is read-only.
 
-    def test_publication_download_cannot_silently_include_an_extra_go_file(self):
+    def test_separate_verification_rejects_extra_module_files(self):
         downloaded = self.base / 'downloaded'
         shutil.copytree(self.root, downloaded)
         (downloaded / 'unexpected.go').write_text('package dotenvx\n')
-        def run(args, **kwargs):
-            self.assertEqual(args[0], 'go')  # A matching immutable tag already exists.
-            return SimpleNamespace(returncode=0, stdout=json.dumps({'Dir': str(downloaded)}))
-        with patch.object(release, 'prepare_publish', return_value=(self.data, self.commit, False)), patch.object(release.subprocess, 'run', side_effect=run):
-            with self.assertRaisesRegex(ValueError, 'Unexpected module files'):
-                release.publish(self.root)
+        with self.assertRaisesRegex(ValueError, 'Unexpected module files'):
+            release.verify_download(self.root, downloaded, self.data)
 
     def test_bootstrap_native_snapshot_cannot_create_a_release_tag(self):
         data = json.loads((self.root / 'release.json').read_text())

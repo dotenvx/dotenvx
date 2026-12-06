@@ -123,3 +123,7 @@ jobs:
           PUBLISH: ${{ inputs.publish }}
           CARGO_REGISTRY_TOKEN: ${{ steps.auth.outputs.token }}
         run: python scripts/release.py publish
+      - name: Record accepted publication
+        run: |
+          echo 'Upload/tag accepted. Registry visibility may lag.' >> "$GITHUB_STEP_SUMMARY"
+          echo '[Verify availability later (no polling)](https://github.com/dotenvx/dotenvx/actions/workflows/verify-release.yml)' >> "$GITHUB_STEP_SUMMARY"

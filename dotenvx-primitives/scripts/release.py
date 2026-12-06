@@ -8,7 +8,6 @@ import shutil
 import subprocess
 import sys
 import tarfile
-import time
 import tempfile
 import tomllib
 import urllib.error
@@ -193,18 +192,8 @@ def main():
     elif command == "publish":
         if prepare_publish():
             subprocess.run(["cargo", "publish", "--locked", "--all-features", "--registry", "crates-io"], cwd=ROOT, check=True)
-            data = validate()
-            archive = ROOT / "dist" / f"{NAME}-{data['version']}.crate"
-            for attempt in range(40):
-                existing = registry_version(data["version"])
-                if existing:
-                    if existing.get("checksum") != digest(archive) or existing.get("yanked") is not False:
-                        raise ValueError("Published crate does not match the tested artifact")
-                    print(f"Verified {NAME} {data['version']} on crates.io")
-                    break
-                time.sleep(3)
-            else:
-                raise ValueError("Upload completed but registry propagation was not verified; inspect crates.io before retrying")
+            print("Upload accepted; verify registry availability separately with verify-release.yml")
+
     else:
         raise ValueError("Unknown release command")
 

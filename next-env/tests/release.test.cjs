@@ -125,3 +125,20 @@ test('public publication needs all five platforms and explicit opt-in on manual 
   for (const runner of ['ubuntu-24.04', 'ubuntu-24.04-arm', 'macos-15-intel', 'macos-15', 'windows-2022']) assert.ok(workflow.includes(runner))
   assert.match(workflow, /node: \[20, 24\]/)
 })
+
+
+test('an accepted upload finishes while npm metadata and latest still lag', async t => {
+  const directory = fixture(t), state = registry(directory)
+  let reads = 0
+  await publish(directory, state, {
+    read: (spec, field) => {
+      reads++
+      if (field === 'dist-tags') return { latest: '3.1.7' }
+      assert.equal(state.calls.length, 0)
+      return null
+    },
+    runNpm: args => state.calls.push(args)
+  })
+  assert.equal(state.calls.length, 1)
+  assert.equal(reads, 4)
+})

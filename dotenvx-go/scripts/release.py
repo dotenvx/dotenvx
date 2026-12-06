@@ -9,7 +9,6 @@ import subprocess
 import sys
 
 import tempfile
-import time
 from zipfile import ZipFile, ZIP_DEFLATED
 
 # Keep validation and test runs from adding files to the module tree.
@@ -205,19 +204,7 @@ def publish(root=ROOT):
     data, commit, missing = prepare_publish(root)
     if missing:
         subprocess.run(["gh", "api", f"repos/{REPOSITORY}/git/refs", "--method", "POST", "-f", f"ref=refs/tags/{data['module_tag']}", "-f", f"sha={commit}"], check=True, stdout=subprocess.DEVNULL)
-    # A Git tag is Go's publication boundary. Confirm the real proxy/checksum
-    # path serves the same source and four native libraries after creating it.
-    with tempfile.TemporaryDirectory() as temporary:
-        env = {**os.environ, "GOPROXY": "https://proxy.golang.org", "GOSUMDB": "sum.golang.org", "GOMODCACHE": temporary, "GOWORK": "off"}
-        for attempt in range(40):
-            result = subprocess.run(["go", "mod", "download", "-json", f"{MODULE}@v{data['version']}"], cwd=root, env=env, capture_output=True, text=True)
-            if result.returncode == 0:
-                downloaded = Path(json.loads(result.stdout)["Dir"])
-                verify_download(root, downloaded, data)
-                print(f"Verified published {MODULE}@v{data['version']}")
-                return
-            time.sleep(5)
-        raise ValueError("Module tag exists but proxy propagation was not verified; rerun this workflow without moving the tag")
+    print(f"Published immutable {data['module_tag']}; verify proxy availability separately with verify-release.yml")
 
 
 def main():

@@ -113,3 +113,7 @@ jobs:
         env:
           PUBLISH: ${{ inputs.publish }}
         run: ruby dotenvx-ruby/scripts/release.rb publish
+      - name: Record accepted publication
+        run: |
+          echo 'Upload/tag accepted. Registry visibility may lag.' >> "$GITHUB_STEP_SUMMARY"
+          echo '[Verify availability later (no polling)](https://github.com/dotenvx/dotenvx/actions/workflows/verify-release.yml)' >> "$GITHUB_STEP_SUMMARY"

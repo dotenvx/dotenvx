@@ -42,7 +42,7 @@ function npm (args, options = {}) {
   return execFileSync(process.platform === 'win32' ? 'npm.cmd' : 'npm', args, { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'], shell: process.platform === 'win32', ...options })
 }
 function view (spec, field) {
-  try { return JSON.parse(npm(['view', spec, ...(field ? [field] : []), '--json', `--registry=${registry}`, '--prefer-online'])) } catch (error) {
+  try { return JSON.parse(npm(['view', spec, ...(field ? [field] : []), '--json', `--registry=${registry}`, '--prefer-online', '--fetch-retries=0', '--fetch-timeout=15000'])) } catch (error) {
     if (/E404/.test(String(error.stderr))) return null
     throw error
   }
@@ -171,7 +171,7 @@ function validateExisting (name, version, item, metadata) {
     if (!equal(metadata[key], value)) throw new Error(`Existing RC has incorrect ${key}: ${name}`)
   }
 }
-async function publishBundle ({ root = sourceRoot, directory = path.join(root, 'dist/rc'), env = process.env, read = view, runNpm = npm, wait = ms => new Promise(resolve => setTimeout(resolve, ms)), attempts = 40 } = {}) {
+async function publishBundle ({ root = sourceRoot, directory = path.join(root, 'dist/rc'), env = process.env, read = view, runNpm = npm } = {}) {
   assertPublishContext(env, readJson(path.join(root, 'package.json')))
   const data = validateBundle(root, directory, env.RELEASE_TAG)
   const before = snapshotTags(read)
@@ -190,28 +190,17 @@ async function publishBundle ({ root = sourceRoot, directory = path.join(root, '
   }
   const changed = new Set()
   for (const name of names) {
-    verifyTags(before, snapshotTags(read), data.version, changed, true)
+    verifyTags(before, snapshotTags(read), data.version, changed)
     if (existing[name]) continue
     const archive = path.join(directory, data.packages[name].file)
     // Revalidate immediately before the sole mutation path. No dist-tag command exists.
     validateBundle(root, directory, env.RELEASE_TAG)
     runNpm(['publish', archive, '--access', 'public', '--tag', 'next', '--ignore-scripts', '--provenance', `--registry=${registry}`], { stdio: 'inherit' })
     changed.add(name)
-    let ready = false
-    for (let attempt = 0; attempt < attempts; attempt++) {
-      verifyTags(before, snapshotTags(read), data.version, changed)
-      const metadata = read(`${name}@${data.version}`)
-      validateExisting(name, data.version, data.packages[name], metadata)
-      const tags = read(name, 'dist-tags')
-      if (metadata && tags.next === data.version) { ready = true; break }
-      await wait(3000)
-    }
-    if (!ready) throw new Error(`RC publication propagation was not verified: ${name}; inspect npm before retrying`)
-    verifyTags(before, snapshotTags(read), data.version, changed, true)
   }
   // Including already-published matches makes retries read-only and verifies the whole result.
-  verifyTags(before, snapshotTags(read), data.version, new Set(names), true)
-  console.log(`Verified all nine ${data.version} packages under next; every latest and other tag is unchanged`)
+  verifyTags(before, snapshotTags(read), data.version, new Set(names))
+  console.log(`Accepted all nine ${data.version} uploads under next; latest and other tags are unchanged. Registry availability is checked separately`)
 }
 
 if (require.main === module) {
