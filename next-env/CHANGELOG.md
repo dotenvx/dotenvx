@@ -4,6 +4,10 @@ Release notes for the 3.x line of `@dotenvx/next-env`.
 
 ## Unreleased
 
+## 3.1.9 (2026-12-06)
+
+- Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
+
 ## 3.1.7 (2026-12-03)
 
 - Add built-in ML-KEM-768/AES-256-GCM envelope support through the shared primitives and SDK, including Base64 public keys and private seeds.

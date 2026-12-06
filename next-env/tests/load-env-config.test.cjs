@@ -71,12 +71,12 @@ test('keeps Next.js file order and inherited environment precedence', t => {
   assert.deepEqual(loadedEnvFiles.map(file => file.path), ['.env.production.local', '.env'])
 })
 
-test('delegates missing private keys to dotenvx sdk keyring', { skip: process.platform === 'win32' }, t => {
+test('delegates missing private keys to dotenvx sdk resolve', { skip: process.platform === 'win32' }, t => {
   const { dir, loadEnvConfig } = setup(t)
   writeFileSync(join(dir, '.env'), `DOTENV_PUBLIC_KEY=${publicKey}\nHELLO=${encryptedWorld}\n`)
   const reply = JSON.stringify({ public_key: publicKey, private_key: privateKey, custody: 'native' })
   writeFileSync(join(dir, 'dotenvx'), `#!/bin/sh
-[ "$*" = "sdk keyring --file=.env --keys-file=.env.keys -- ${publicKey}" ] || exit 2
+[ "$*" = "sdk resolve --file=.env --keys-file=.env.keys -- ${publicKey}" ] || exit 2
 printf '%s\n' '${reply}'
 `, { mode: 0o755 })
 
