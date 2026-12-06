@@ -66,10 +66,19 @@ fn metadata_keeps_custody_beside_each_file() {
 
 #[test]
 fn formats_all_custody_labels() {
+    let keyring_label = match std::env::consts::OS {
+        "macos" => "macOS Keychain ⛉",
+        "windows" => "Windows Credential Manager ⛉",
+        "linux" => "Linux Secret Service ⛉",
+        _ => "Keyring ⛉",
+    };
     for (source, expected) in [
-        ("macosKeychain", "Keychain ⛉"),
-        ("windowsCredentialManager", "Credential Manager ⛉"),
-        ("linuxSecretService", "Secret Service ⛉"),
+        ("keyring", keyring_label),
+        ("native", keyring_label),
+        ("macosKeychain", "macOS Keychain ⛉"),
+        ("windowsCredentialManager", "Windows Credential Manager ⛉"),
+        ("linuxSecretService", "Linux Secret Service ⛉"),
+        ("env-keys", ".env.keys ⛉"),
         ("file", ".env.keys ⛉"),
         (".env.keys", ".env.keys ⛉"),
         ("onepassword", "1Password ⛊"),
@@ -117,7 +126,7 @@ fn groups_mixed_custody_and_plain_files() {
             ..Default::default()
         },
     ];
-    assert_eq!(injectsummary_with_metadata(3, &rows), "⟐ injected env (3) from .env (034 0DD) via .env.keys ⛉; .env.production (029 6A0) via Keychain ⛉; .env.local");
+    assert_eq!(injectsummary_with_metadata(3, &rows), "⟐ injected env (3) from .env (034 0DD) via .env.keys ⛉; .env.production (029 6A0) via macOS Keychain ⛉; .env.local");
 }
 
 #[test]

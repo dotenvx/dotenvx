@@ -16,16 +16,16 @@ pub struct InjectSummarySources {
 
 fn source_name(source: &str) -> &str {
     match source {
-        "native" => match std::env::consts::OS {
-            "macos" => "Keychain ⛉",
-            "windows" => "Credential Manager ⛉",
-            "linux" => "Secret Service ⛉",
-            _ => "Local ⛉",
+        "keyring" | "native" => match std::env::consts::OS {
+            "macos" => "macOS Keychain ⛉",
+            "windows" => "Windows Credential Manager ⛉",
+            "linux" => "Linux Secret Service ⛉",
+            _ => "Keyring ⛉",
         },
-        "macosKeychain" => "Keychain ⛉",
-        "windowsCredentialManager" => "Credential Manager ⛉",
-        "linuxSecretService" => "Secret Service ⛉",
-        "file" | ".env.keys" => ".env.keys ⛉",
+        "macosKeychain" => "macOS Keychain ⛉",
+        "windowsCredentialManager" => "Windows Credential Manager ⛉",
+        "linuxSecretService" => "Linux Secret Service ⛉",
+        "env-keys" | "file" | ".env.keys" => ".env.keys ⛉",
         "environment" => "Env ⛉",
         "onepassword" => "1Password ⛊",
         "bitwarden" => "Bitwarden ⛊",

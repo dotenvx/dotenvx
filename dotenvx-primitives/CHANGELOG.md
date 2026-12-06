@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 5.0.8 (2026-12-06)
+
+- Show `.env.keys` and platform-specific OS store names in custody summaries.
+
 ## 5.0.6 (2026-12-03)
 
 - Add built-in ML-KEM-768/AES-256-GCM envelope support through the shared primitives and SDK, including Base64 public keys and private seeds.
