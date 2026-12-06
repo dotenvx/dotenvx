@@ -49,9 +49,9 @@ pub fn metadata(
             dotenvx_primitives::public_keys_match(key, core) && !value.is_empty()
         }) || provided
             .get(public)
-            .is_some_and(|custody| custody == ".env.keys")
+            .is_some_and(|custody| matches!(custody.as_str(), ".env.keys" | "env-keys"))
         {
-            ".env.keys"
+            "env-keys"
         } else {
             provided.get(public).map(String::as_str).unwrap_or("")
         };
@@ -105,7 +105,6 @@ pub fn resolve(
     for public in public_keys {
         let (core, hint) = public_key_metadata(&public);
         if has_environment_key(&environment, &public)
-            || matches!(hint, Some(".env.keys" | "environment"))
             || local.iter().any(|(key, value)| {
                 (key == &public
                     || (public_key_metadata(key).1.is_none()
@@ -119,6 +118,8 @@ pub fn resolve(
         if let Some(key) = provider(&public) {
             let matches_hint = hint.is_none_or(|hint| {
                 hint == key.custody
+                    || (hint == "1password" && key.custody == "onepassword")
+                    || (is_keyring(hint) && is_keyring(&key.custody))
                     || (matches!(hint, "armored" | "enclaved") && key.custody == "armor")
             });
             if matches_hint
@@ -170,4 +171,11 @@ pub(super) fn resolve_file<'a>(
                 Err(error) => Some(Err(error)),
             }
         })
+}
+
+fn is_keyring(custody: &str) -> bool {
+    matches!(
+        custody,
+        "keyring" | "native" | "macosKeychain" | "linuxSecretService" | "windowsCredentialManager"
+    )
 }

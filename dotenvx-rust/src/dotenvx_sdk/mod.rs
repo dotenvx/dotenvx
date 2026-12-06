@@ -6,7 +6,7 @@ pub mod output;
 mod policy;
 mod references;
 pub use policy::{read_config, CONFIG_FILENAMES};
-mod sdk_keyring;
+mod sdk_resolve;
 mod selection;
 #[doc(hidden)]
 pub mod subprocess;
@@ -409,22 +409,23 @@ fn load_inner(
                         .find(|header| dotenvx_primitives::public_keys_match(header, public))
                     {
                         parser.ring.insert(header.clone(), private.clone());
-                        custodies.insert(header.clone(), ".env.keys".into());
+                        custodies.insert(header.clone(), "env-keys".into());
                     } else {
                         parser.ring.insert(public.clone(), private.clone());
-                        custodies.insert(public.clone(), ".env.keys".into());
+                        custodies.insert(public.clone(), "env-keys".into());
                     }
                 }
             }
         }
         let mut decrypted = None;
+        let mut missing_custody_keys = 0;
         if !matches!(custody, Custody::InProcess(None)) {
             custodies.extend(keys::resolve(contents, &mut parser, &mut |public| {
                 if result.fatal || decrypted.is_some() {
                     return None;
                 }
                 let lookup = match &mut custody {
-                    Custody::Delegated => sdk_keyring::lookup(options, filename, public, contents),
+                    Custody::Delegated => sdk_resolve::lookup(options, filename, public, contents),
                     Custody::InProcess(Some(provider)) => provider(public, contents)
                         .map(|resolution| {
                             resolution.map(|resolution| match resolution {
@@ -456,6 +457,9 @@ fn load_inner(
                     }
                     Ok(None) => None,
                     Err(error) => {
+                        if error.code == "PRIVATE_KEY_NOT_FOUND" {
+                            missing_custody_keys += 1;
+                        }
                         if !ignored.contains(error.code.as_str()) {
                             result.report(
                                 Diagnostic {
@@ -508,7 +512,14 @@ fn load_inner(
             }
             result.files.push(record);
         }
+        // A missing key for every declared custody already explains decryption failure.
+        // Keep generic failures when another key was available (for example, corrupt ciphertext).
+        let all_custody_keys_missing = missing_custody_keys > 0
+            && missing_custody_keys == dotenvx_primitives::publickeys(contents).len();
         for error in parsed.errors {
+            if all_custody_keys_missing && error.code() == "DECRYPTION_FAILED" {
+                continue;
+            }
             if ignored.contains(error.code()) {
                 continue;
             }
