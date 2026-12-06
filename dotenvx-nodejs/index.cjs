@@ -25,7 +25,10 @@ function optionsFor (options = {}, method = 'config') {
   if (!target || typeof target !== 'object' || Array.isArray(target)) throw new TypeError('processEnv must be an object')
   const env = environment(target)
   if (options.noArmor === true) env.DOTENVX_NO_ARMOR = 'true'
-  if (options.noNative === true) env.DOTENVX_NO_NATIVE = 'true'
+  if (options.noKeyring === true || options.noNative === true) {
+    env.DOTENVX_NO_KEYRING = 'true'
+    env.DOTENVX_NO_NATIVE = 'true' // Compatibility with older standalone CLIs.
+  }
   if (options.no1Password === true) env.DOTENVX_NO_1PASSWORD = 'true'
   if (options.noBitwarden === true) env.DOTENVX_NO_BITWARDEN = 'true'
   if (options.token !== undefined) env.DOTENVX_ARMOR_TOKEN = String(options.token)

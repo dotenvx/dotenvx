@@ -22,6 +22,8 @@ export interface ConfigOptions {
   no1Password?: boolean;
   noBitwarden?: boolean;
   noArmor?: boolean;
+  noKeyring?: boolean;
+  /** @deprecated Use noKeyring. */
   noNative?: boolean;
   token?: string;
 }
