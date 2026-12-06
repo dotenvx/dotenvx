@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+## 5.1.16 (2026-12-06)
+
+- Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
+
 ## 5.1.15 (2026-12-04)
 
 - Publish the Ruby and Rails gems from the main dotenvx repository using Ruby-specific release tags.
