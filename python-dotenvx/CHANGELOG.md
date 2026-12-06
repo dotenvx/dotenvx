@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 3.1.10 (2026-12-06)
+
+- Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
+
 - Publish the Python package from the main dotenvx repository using Python-specific release tags.
 
 ## 3.1.8 (2026-12-03)
