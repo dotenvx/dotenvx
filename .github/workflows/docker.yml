@@ -1,0 +1,60 @@
+name: docker
+run-name: Publish dotenvx ${{ inputs.version || github.event.release.tag_name }} to Docker Hub
+
+# Publishes dotenv/dotenvx (linux/amd64, linux/arm64) when a stable CLI
+# release (vX.Y.Z) is published here. Prereleases (RCs) and SDK releases
+# (nodejs-v*, ruby-v*, ...) are ignored.
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing stable CLI version to publish (e.g. 3.0.0)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Validate version
+        id: version
+        env:
+          CLI_VERSION: ${{ inputs.version || github.event.release.tag_name }}
+        run: |
+          version="${CLI_VERSION#v}"
+          if [[ ! "$version" =~ ^(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "Expected a stable CLI version such as 3.0.0, got $CLI_VERSION" >&2
+            exit 1
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+      - uses: docker/setup-qemu-action@v3
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          push: true
+          platforms: linux/amd64,linux/arm64
+          build-args: VERSION=${{ steps.version.outputs.version }}
+          tags: |
+            dotenv/dotenvx:latest
+            dotenv/dotenvx:v${{ steps.version.outputs.version }}
+      - uses: peter-evans/dockerhub-description@v4
+        with:
+          username: ${{ secrets.DOCKERHUB_USERNAME }}
+          password: ${{ secrets.DOCKERHUB_TOKEN }}
+          repository: dotenv/dotenvx
+          short-description: ${{ github.event.repository.description }}
