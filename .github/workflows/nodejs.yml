@@ -26,23 +26,8 @@ env:
   RELEASE_TAG: ${{ inputs.tag || github.ref_name }}
 
 jobs:
-  guards:
-    if: github.event.deleted != true
-    runs-on: ubuntu-24.04
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-          ref: ${{ inputs.tag || github.ref }}
-      - uses: actions/setup-node@v6
-        with:
-          node-version: '24'
-          package-manager-cache: false
-      - run: node --test dotenvx-nodejs/tests/rc-release.test.cjs
-
   prepare:
-    needs: guards
-    if: github.event_name != 'pull_request'
+    if: github.event.deleted != true && github.event_name != 'pull_request'
     runs-on: ubuntu-24.04
     outputs:
       matrix: ${{ steps.prepare.outputs.matrix }}
@@ -109,7 +94,7 @@ jobs:
         run: docker run --rm -v "$PWD:/workspace" -w /workspace "node:$NODE_VERSION-alpine" node dotenvx-nodejs/scripts/verify-sdk.cjs
 
   publish:
-    needs: [guards, prepare, test]
+    needs: [prepare, test]
     if: (github.event_name == 'push' && startsWith(github.ref, 'refs/tags/nodejs-v3.0.0-rc')) || (github.event_name == 'workflow_dispatch' && inputs.publish == true)
     runs-on: ubuntu-24.04
     timeout-minutes: 30

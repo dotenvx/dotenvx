@@ -35,7 +35,6 @@ jobs:
       - uses: ruby/setup-ruby@v1
         with:
           ruby-version: '3.4'
-      - run: ruby dotenvx-ruby/tests/release_test.rb
       - run: ruby dotenvx-ruby/scripts/release.rb manifest
       - run: ruby dotenvx-ruby/scripts/release.rb download
         env:

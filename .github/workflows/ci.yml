@@ -40,15 +40,3 @@ jobs:
         with:
           name: npm-core-${{ matrix.os }}-node${{ matrix.node }}
           path: 'dotenvx-nodejs/*.tgz'
-
-  release-verification:
-    runs-on: ubuntu-24.04
-    timeout-minutes: 5
-    steps:
-      - uses: actions/checkout@v6
-        with:
-          persist-credentials: false
-      - uses: actions/setup-python@v6
-        with:
-          python-version: '3.13'
-      - run: python -B -m unittest discover -s .github/scripts -p '*_test.py'

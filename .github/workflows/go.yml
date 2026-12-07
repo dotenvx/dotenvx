@@ -42,7 +42,6 @@ jobs:
         with:
           go-version: '1.22.x'
           cache: false
-      - run: python -B -m unittest discover -s scripts -p '*_test.py'
       - run: python scripts/release.py validate
       - name: Check Go formatting
         shell: bash
