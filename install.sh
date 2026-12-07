@@ -20,7 +20,7 @@ FORCE=""
 #  | | |_| | (_) | ||  __/ | | \ V /  >  <    \     /        | | | |                                 |
 #  | |____/ \___/ \__\___|_| |_|\_/  /_/\_\    `---'         '-' '-'                                 |
 #  |                                                                                                 |
-#  |  *the secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).        |
+#  |  *Secure Dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).            |
 #  |                                                                                                 |
 #  |  * run anywhere (cross-platform)                                                                |
 #  |  * multi-environment                                                                            |
@@ -77,7 +77,7 @@ FORCE=""
 usage() {
   echo "Usage: $0 [options] [command]"
   echo ""
-  echo "install dotenvx – the secure dotenv"
+  echo "install dotenvx – Secure Dotenv"
   echo ""
   echo "Options:"
   echo "  --os              override operating system (e.g., linux, darwin)"

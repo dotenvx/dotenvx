@@ -1,7 +1,7 @@
 {
   "name": "@dotenvx/dotenvx",
   "version": "3.0.0-rc7",
-  "description": "the secure dotenv—from the creator of dotenv",
+  "description": "Secure Dotenv—from the creator of dotenv",
   "license": "BSD-3-Clause",
   "homepage": "https://github.com/dotenvx/dotenvx/tree/main/dotenvx-nodejs#readme",
   "repository": {

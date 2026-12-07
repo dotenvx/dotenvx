@@ -2,7 +2,7 @@
 name = "dotenvx-official"
 version = "1.1.8"
 edition = "2021"
-description = "The secure dotenv for Rust—from the creator of dotenv"
+description = "Secure Dotenv for Rust—from the creator of dotenv"
 license = "BSD-3-Clause"
 homepage = "https://github.com/dotenvx/dotenvx/tree/main/dotenvx-rust#readme"
 repository = "https://github.com/dotenvx/dotenvx"
