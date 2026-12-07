@@ -1,23 +1,28 @@
-# Use a base image
 FROM ubuntu:latest
 
-# Set work directory
 WORKDIR /app
 
-# Set environment variables for the architecture and OS (change if necessary)
-ENV OS=linux
+RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates curl \
+    && rm -rf /var/lib/apt/lists/*
 
-# Install dependencies
-RUN apt-get update && apt-get install -y curl
+# VERSION pins an exact CLI release (e.g. 3.0.0); blank uses the latest release.
+ARG VERSION=""
+ARG TARGETARCH
+RUN set -eu; \
+    if [ -n "$VERSION" ]; then \
+      archive="dotenvx-${VERSION}-linux-${TARGETARCH}.tar.gz"; \
+      base="https://github.com/dotenvx/dotenvx/releases/download/v${VERSION}"; \
+    else \
+      archive="dotenvx-linux-${TARGETARCH}.tar.gz"; \
+      base="https://github.com/dotenvx/dotenvx/releases/latest/download"; \
+    fi; \
+    cd /tmp; \
+    curl -fsSLO "$base/$archive"; \
+    curl -fsSLO "$base/$archive.sha256"; \
+    sha256sum -c "$archive.sha256"; \
+    tar -xzf "$archive" -C /usr/local/bin; \
+    rm -f "$archive" "$archive.sha256"; \
+    chmod +x /usr/local/bin/dotenvx; \
+    dotenvx --version
 
-# Extract architecture from TARGETPLATFORM environment variable and fetch dotenvx binary
-ARG TARGETPLATFORM
-RUN ARCH=$(echo ${TARGETPLATFORM} | cut -f2 -d '/') && \
-    echo "Architecture: ${ARCH}" && \
-    curl -L https://github.com/dotenvx/dotenvx/releases/latest/download/dotenvx-${OS}-${ARCH}.tar.gz | tar -xz -C /usr/local/bin
-
-# Make the binary executable
-RUN chmod +x /usr/local/bin/dotenvx
-
-# Set the entry point to the dotenvx command (optional)
 ENTRYPOINT ["/usr/local/bin/dotenvx"]
