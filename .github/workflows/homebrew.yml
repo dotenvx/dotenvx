@@ -1,0 +1,33 @@
+name: homebrew
+run-name: Publish dotenvx ${{ inputs.version || github.event.release.tag_name }} to Homebrew
+
+# Updates dotenvx/homebrew-brew (brew install dotenvx/brew/dotenvx) when a
+# stable CLI release (vX.Y.Z) is published here. Prereleases (RCs) and SDK
+# releases (nodejs-v*, ruby-v*, ...) are ignored.
+on:
+  release:
+    types: [released]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing stable CLI version to publish (e.g. 3.0.0)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  publish:
+    if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease)
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
+        with:
+          persist-credentials: false
+      - name: Update the formula in dotenvx/homebrew-brew
+        env:
+          CLI_VERSION: ${{ inputs.version || github.event.release.tag_name }}
+          HOMEBREW_TAP_TOKEN: ${{ secrets.PERSONAL_ACCESS_TOKEN }}
+        run: bash .github/scripts/publish-homebrew.sh
