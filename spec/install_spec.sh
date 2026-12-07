@@ -182,7 +182,7 @@ Describe 'install.sh'
       When call usage
       The output should equal "Usage: $0 [options] [command]
 
-install dotenvx – the secure dotenv
+install dotenvx – Secure Dotenv
 
 Options:
   --os              override operating system (e.g., linux, darwin)
