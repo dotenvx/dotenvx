@@ -22,10 +22,18 @@ jobs:
     if: github.event_name == 'workflow_dispatch' || (startsWith(github.event.release.tag_name, 'v') && !github.event.release.prerelease)
     runs-on: ubuntu-24.04
     timeout-minutes: 5
+    # The tap token only reaches this job after the release environment's
+    # reviewers approve it, like every other publish job here.
+    environment: release
+    concurrency: dotenvx-homebrew-publish
     steps:
+      # Run the reviewed publish script from the default branch, never from
+      # the released tag or a dispatcher-chosen ref. Only the version is
+      # taken from the event, and the script validates it.
       - uses: actions/checkout@34e114876b0b11c390a56381ad16ebd13914f8d5 # v4
         with:
           persist-credentials: false
+          ref: ${{ github.event.repository.default_branch }}
       - name: Update the formula in dotenvx/homebrew-brew
         env:
           CLI_VERSION: ${{ inputs.version || github.event.release.tag_name }}
