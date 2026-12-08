@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 5.0.10 (2026-12-08)
+
+- Release alongside dotenvx 3.0.0-rc9. No changes to loading.
+
 ## 5.0.9 (2026-12-08)
 
 - Add `exec` and `expand` Cargo features (both default). Without `exec`, nothing can run commands and `evaluate` is not compiled. Without `expand`, `${VAR}` loads as text. Add `ParseOptions.expand` and `expand_keys` (on by default), and Dotenv.toml `expand` at the root and per key.

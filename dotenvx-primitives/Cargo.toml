@@ -1,6 +1,6 @@
 [package]
 name = "dotenvx-primitives"
-version = "5.0.9"
+version = "5.0.10"
 edition = "2021"
 license = "BSD-3-Clause"
 description = "Official Rust implementation of dotenvx primitives"
