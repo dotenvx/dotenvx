@@ -12,7 +12,7 @@ dotenvx 3.0 is rebuilt in Rust. Existing `.env` files, encrypted values, and Cla
 * **Language SDKs:** Node.js, Python, Ruby, PHP, Go, Rust, and Next.js, all on the same engine. The npm package is now a thin wrapper with no runtime JavaScript dependencies.
 * **Custom installs:** `dotenvx install` adds or removes commands and integrations from your binary. `dotenvx info` shows what's in it.
 * **Dotenv.toml:** one project file for required variables, types, allowed values, encrypted/plaintext storage rules, and output redaction.
-* **Key custody:** store and retrieve private keys through the OS keystore, Armor, 1Password, or Bitwarden.
+* **Key custody:** store and retrieve private keys through the OS keychain, Armor, 1Password, or Bitwarden. The keychain is in the default build, so keys stored by 2.x keep working.
 * **Encryption envelope:** a new self-describing format for keys and ciphertext, with optional post-quantum ML-KEM-768 (`--algo mlkem768`). Migrate existing files with `encrypt --format 3`.
 * **Signed releases:** CLI archives are signed with Sigstore.
 
