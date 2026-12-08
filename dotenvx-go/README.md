@@ -1,6 +1,6 @@
 [![dotenvx](https://dotenvx.com/banner.png?v2)](https://dotenvx.com)
 
-*The secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
+*Secure Dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
 
 * Encrypt
 * Commit
@@ -58,6 +58,18 @@ go run .
 | `dotenvx.Read(files...)` | Returns a map of file values and leaves the process environment alone | The last file wins |
 
 Pass paths directly, for example `dotenvx.Load(".env.production", ".env")`.
+Loading problems, such as a missing file or a value that fails to decrypt, are
+printed to stderr and loading continues, as in the other dotenvx SDKs.
+
+`LoadWith`, `OverloadWith`, and `ReadWith` take `dotenvx.Options`. `Strict: true`
+(or `strict = true` in Dotenv.toml) returns the first problem as an error. `Exec`
+runs `$(...)` command substitution, which is off by default, and `Expand` set
+to false turns off `${VAR}` expansion.
+
+```go
+exec := true
+err := dotenvx.LoadWith(dotenvx.Options{Strict: true, Exec: &exec}, ".env")
+```
 With the default settings, all three functions select files in this order:
 
 1. Paths passed to the function.

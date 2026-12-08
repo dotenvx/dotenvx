@@ -22,12 +22,29 @@ type loadOptions struct {
 	Overload          bool              `json:"overload"`
 	Strict            bool              `json:"strict"`
 	ResolveReferences bool              `json:"resolve_references"`
+	Exec              *bool             `json:"exec,omitempty"`
+	Expand            *bool             `json:"expand,omitempty"`
+}
+
+// Options configures LoadWith, OverloadWith, and ReadWith. The zero value
+// matches Load, Overload, and Read.
+type Options struct {
+	// Strict returns an error on any loading problem, instead of printing it
+	// to stderr and continuing. Dotenv.toml strict = true does the same.
+	Strict bool
+	// Exec runs $(...) command substitution. Nil defers to DOTENV_EXEC, then
+	// Dotenv.toml exec, and is off by default.
+	Exec *bool
+	// Expand expands ${VAR} references. Nil defers to DOTENV_EXPAND, then
+	// Dotenv.toml expand, and is on by default.
+	Expand *bool
 }
 
 type diagnostic struct {
 	Code    string `json:"code"`
 	Message string `json:"message"`
 	Path    string `json:"path"`
+	Strict  bool   `json:"strict"`
 }
 
 type loadResult struct {
@@ -43,27 +60,42 @@ type loadResult struct {
 // SDK infers files from exported private-key names, falling back to .env.
 // Existing environment variables and earlier files take precedence.
 func Load(files ...string) error {
-	return inject(files, false)
+	return inject(files, false, Options{})
+}
+
+// LoadWith is Load with Options.
+func LoadWith(options Options, files ...string) error {
+	return inject(files, false, options)
 }
 
 // Overload loads dotenv files into the process environment, replacing existing
 // values. Later files take precedence.
 func Overload(files ...string) error {
-	return inject(files, true)
+	return inject(files, true, Options{})
+}
+
+// OverloadWith is Overload with Options.
+func OverloadWith(options Options, files ...string) error {
+	return inject(files, true, options)
 }
 
 // Read returns the values from dotenv files without changing the process
 // environment. Later files take precedence.
 func Read(files ...string) (map[string]string, error) {
-	result, err := load(files, true)
+	return ReadWith(Options{}, files...)
+}
+
+// ReadWith is Read with Options.
+func ReadWith(options Options, files ...string) (map[string]string, error) {
+	result, err := load(files, true, options)
 	if err != nil {
 		return nil, err
 	}
 	return result.Values, nil
 }
 
-func inject(files []string, overload bool) error {
-	result, err := load(files, overload)
+func inject(files []string, overload bool, options Options) error {
+	result, err := load(files, overload, options)
 	if err != nil {
 		return err
 	}
@@ -79,7 +111,7 @@ func inject(files []string, overload bool) error {
 	return nil
 }
 
-func load(files []string, overload bool) (loadResult, error) {
+func load(files []string, overload bool, options Options) (loadResult, error) {
 	cwd, err := os.Getwd()
 	if err != nil {
 		return loadResult{}, err
@@ -101,22 +133,36 @@ func load(files []string, overload bool) (loadResult, error) {
 		Sources:           sources,
 		ProcessEnv:        env,
 		Overload:          overload,
-		Strict:            true,
+		Strict:            options.Strict,
 		ResolveReferences: true,
+		Exec:              options.Exec,
+		Expand:            options.Expand,
 	})
 	if err != nil {
 		return result, err
 	}
-	if len(result.Diagnostics) > 0 {
-		diagnostic := result.Diagnostics[0]
-		switch diagnostic.Code {
-		case "MISSING_ENV_FILE":
-			return result, &fs.PathError{Op: "open", Path: diagnostic.Path, Err: fs.ErrNotExist}
-		case "EACCES":
-			return result, &fs.PathError{Op: "open", Path: diagnostic.Path, Err: fs.ErrPermission}
-		default:
-			return result, errors.New(diagnostic.Message)
+	for _, diagnostic := range result.Diagnostics {
+		if diagnostic.Strict {
+			return result, diagnosticError(diagnostic)
 		}
 	}
+	for _, diagnostic := range result.Diagnostics {
+		mark := "☠"
+		if diagnostic.Code == "EXEC_DISABLED" {
+			mark = "⚠"
+		}
+		fmt.Fprintln(os.Stderr, mark, diagnostic.Message)
+	}
 	return result, nil
+}
+
+func diagnosticError(diagnostic diagnostic) error {
+	switch diagnostic.Code {
+	case "MISSING_ENV_FILE":
+		return &fs.PathError{Op: "open", Path: diagnostic.Path, Err: fs.ErrNotExist}
+	case "EACCES":
+		return &fs.PathError{Op: "open", Path: diagnostic.Path, Err: fs.ErrPermission}
+	default:
+		return errors.New(diagnostic.Message)
+	}
 }
