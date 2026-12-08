@@ -1,13 +1,13 @@
 {
-  "version": "5.1.17",
-  "tag": "ruby-v5.1.17",
+  "version": "5.1.18",
+  "tag": "ruby-v5.1.18",
   "artifacts": "github-release",
-  "source_commit": "275a3a8f4970ec629c891114182b46931ec05a89",
+  "source_commit": "b6c2841da81ce336f4b9f2aaaf6bd560be606db0",
   "gems": {
-    "dotenvx-5.1.17-aarch64-linux.gem": "ad89837700b84ee9ea8d6d9b5d81d42d67a9bf2a08db616fbc8d4f39bd8507a2",
-    "dotenvx-5.1.17-arm64-darwin.gem": "b9a2076b0b61a12bec4392f2d2c4fbb05efa0de668cd8a930d5454d6f7d47cc6",
-    "dotenvx-5.1.17-x86_64-darwin.gem": "46377aaba032ba6588ed896675b00f2bdf85bec185190a7bbdab4b5b4134d922",
-    "dotenvx-5.1.17-x86_64-linux.gem": "726b9113f5903c5037f5411d54cd5ec31fefc62a03a0a90f9ed58ccb9edeea57",
-    "dotenvx-rails-5.1.17.gem": "9b4a0be739e4a178dc323cea37799fdba2dfee5b52eafde38015c5093c563e2b"
+    "dotenvx-5.1.18-aarch64-linux.gem": "b5f3c81e88cccd84c7a92cdc8c6a647d4f6ffc18da727600c67e92c6fbb2ae73",
+    "dotenvx-5.1.18-arm64-darwin.gem": "0a9624f53004069d7a5ee88ec5c35203a12b813252f4271efa59165c5f7eee0f",
+    "dotenvx-5.1.18-x86_64-darwin.gem": "cff73d9338d812e5e83290982fc7939eb5a9fdde915859980db9265f0620358e",
+    "dotenvx-5.1.18-x86_64-linux.gem": "d6f78d5a6da2fd3abf13cc2dee8b26b38fd625becc7c078e412833d0ba18beef",
+    "dotenvx-rails-5.1.18.gem": "7c3187a2c4eb7c65e18cdd83307143a874702120c495c2ff897e5745ddca8f45"
   }
 }

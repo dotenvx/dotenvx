@@ -4,6 +4,10 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+## 5.1.18 (2026-12-08)
+
+- Release alongside dotenvx 3.0.0-rc9. No changes to loading.
+
 ## 5.1.17 (2026-12-08)
 
 - Add an `expand:` option (default on). `DOTENV_EXPAND=false` and Dotenv.toml `expand = false` also turn expansion off.
