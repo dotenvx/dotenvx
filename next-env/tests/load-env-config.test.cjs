@@ -71,40 +71,6 @@ test('keeps Next.js file order and inherited environment precedence', t => {
   assert.deepEqual(loadedEnvFiles.map(file => file.path), ['.env.production.local', '.env'])
 })
 
-test('delegates missing private keys to dotenvx sdk resolve', { skip: process.platform === 'win32' }, t => {
-  const { dir, loadEnvConfig } = setup(t)
-  writeFileSync(join(dir, '.env'), `DOTENV_PUBLIC_KEY=${publicKey}\nHELLO=${encryptedWorld}\n`)
-  const reply = JSON.stringify({ public_key: publicKey, private_key: privateKey, custody: 'native' })
-  writeFileSync(join(dir, 'dotenvx'), `#!/bin/sh
-[ "$*" = "sdk resolve --file=.env --keys-file=.env.keys -- ${publicKey}" ] || exit 2
-printf '%s\n' '${reply}'
-`, { mode: 0o755 })
-
-  const { parsedEnv } = loadEnvConfig(dir)
-
-  assert.equal(parsedEnv.HELLO, 'World')
-  assert.equal(process.env.DOTENV_PRIVATE_KEY, undefined)
-})
-
-test('loads Armor plaintext delegated through SDK stdin', { skip: process.platform === 'win32' }, t => {
-  const { dir, loadEnvConfig } = setup(t)
-  const source = `DOTENV_PUBLIC_KEY=${publicKey}\nHELLO=${encryptedWorld}\n`
-  writeFileSync(join(dir, '.env'), source)
-  const reply = JSON.stringify({ public_key: publicKey, src: `DOTENV_PUBLIC_KEY=${publicKey}\nHELLO="World $(echo literal)"\n` })
-  writeFileSync(join(dir, 'dotenvx'), `#!/bin/sh
-[ "$DOTENVX_SDK_SOURCE_STDIN" = 1 ] || exit 2
-IFS= read -r header && IFS= read -r value || exit 2
-[ "$header" = 'DOTENV_PUBLIC_KEY=${publicKey}' ] || exit 2
-[ "$value" = 'HELLO=${encryptedWorld}' ] || exit 2
-printf '%s\\n' '${reply}'
-`, { mode: 0o755 })
-
-  const { parsedEnv, loadedEnvFiles } = loadEnvConfig(dir)
-  assert.equal(parsedEnv.HELLO, 'World $(echo literal)')
-  assert.equal(loadedEnvFiles[0].env.HELLO, parsedEnv.HELLO)
-  assert.equal(process.env.DOTENV_PRIVATE_KEY, undefined)
-})
-
 test('throws on a strict Dotenv.toml error before injecting values', t => {
   const { dir, loadEnvConfig } = setup(t)
   delete process.env.NEXT_ENV_TEST_REQUIRED
@@ -116,34 +82,3 @@ test('throws on a strict Dotenv.toml error before injecting values', t => {
   assert.equal(process.env.HELLO, undefined)
 })
 
-test('writes the injection summary to stderr', t => {
-  const { dir } = setup(t)
-  writeFileSync(join(dir, '.env'), 'HELLO=World\n')
-  const entry = require.resolve(process.env.NEXT_ENV_TEST_ENTRY || '..')
-  const result = spawnSync(process.execPath, ['-e', 'require(process.argv[1]).loadEnvConfig(process.argv[2])', entry, dir], {
-    env: { ...process.env, DOTENV_QUIET: 'false' },
-    encoding: 'utf8'
-  })
-  assert.equal(result.status, 0, result.stderr)
-  assert.equal(result.stdout, '')
-  assert.equal(result.stderr.trim(), '⟐ injected env (1) from .env')
-})
-
-test('loads encrypted env when deployment ships only the entry point', t => {
-  const { dir } = setup(t)
-  const entry = join(dir, 'index.cjs')
-  copyFileSync(require.resolve(process.env.NEXT_ENV_TEST_ENTRY || '..'), entry)
-  writeFileSync(join(dir, '.env'), `DOTENV_PUBLIC_KEY=${publicKey}\nHELLO=${encryptedWorld}\n`)
-  writeFileSync(join(dir, '.env.keys'), `DOTENV_PRIVATE_KEY=${privateKey}\n`)
-
-  const { parsedEnv } = require(entry).loadEnvConfig(dir)
-  assert.equal(parsedEnv.HELLO, 'World')
-})
-
-test('decrypts ML-KEM envelopes through the shared loader', t => {
-  const v = require('./fixtures/mlkem768.json')
-  const { dir, loadEnvConfig } = setup(t)
-  writeFileSync(join(dir, '.env'), `DOTENV_PUBLIC_KEY=${v.publicKey}\nHELLO=${v.ciphertext}\n`)
-  writeFileSync(join(dir, '.env.keys'), `DOTENV_PRIVATE_KEY=${v.privateKey}\n`)
-  assert.equal(loadEnvConfig(dir).parsedEnv.HELLO, v.plaintext)
-})

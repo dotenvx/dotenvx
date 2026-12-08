@@ -4,6 +4,12 @@ Release notes for the 3.x line of `@dotenvx/next-env`.
 
 ## Unreleased
 
+## 3.1.10 (2026-12-08)
+
+- BREAKING: `$(...)` command substitution is off by default. Set `DOTENV_EXEC=true` or add `exec = true` to Dotenv.toml (root or per key). `DOTENV_EXPAND=false` or Dotenv.toml `expand = false` turn off `${VAR}` expansion.
+
+- Treat command substitution output as text, escape command substitution with `\$(`, and use environment variables that are already set exactly as given.
+
 ## 3.1.9 (2026-12-06)
 
 - Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
