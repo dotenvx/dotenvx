@@ -1,6 +1,6 @@
 [package]
 name = "dotenvx-primitives"
-version = "5.0.8"
+version = "5.0.9"
 edition = "2021"
 license = "BSD-3-Clause"
 description = "Official Rust implementation of dotenvx primitives"
@@ -11,6 +11,13 @@ keywords = ["dotenv", "dotenvx", "environment", "encryption", "secrets"]
 categories = ["config", "cryptography"]
 publish = ["crates-io"]
 include = ["/src/**", "/tests/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/CHANGELOG.md", "/LICENSE"]
+
+[features]
+default = ["exec", "expand"]
+# Run $(...) command substitution when enabled at runtime.
+exec = []
+# Expand ${VAR} and $VAR references.
+expand = []
 
 [dependencies]
 base64 = "0.22"

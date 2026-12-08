@@ -171,7 +171,8 @@ contains `r#type: ValueType`, optional decimal-string `min` and `max`, optional
 Supported types are `string`, `integer`, `boolean`, `port`, `url`, `email`, and
 `ip`. Integer comparisons use arbitrary precision; string bounds count Unicode
 code points. Ports default to bounds 0–65535. Keys are optional by default.
-Use `storage = "encrypted"` to require ciphertext and `redacted = true` to mask
+A root `telemetry = false` opts the project out of anonymous CLI telemetry;
+read it with `dotenvtoml_telemetry(source)`. Use `storage = "encrypted"` to require ciphertext and `redacted = true` to mask
 a value in output. Duplicate declarations and options are errors.
 Rust types replace JavaScript’s runtime argument-type checks.
 

@@ -63,6 +63,8 @@ fn resolve<K>(
         storage,
         required,
         redacted: doc.redacted,
+        exec: doc.exec,
+        expand: doc.expand,
         ..Declaration::default()
     };
     let mut keys = IndexMap::new();

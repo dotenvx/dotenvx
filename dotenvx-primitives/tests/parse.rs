@@ -107,3 +107,122 @@ fn array_mode_preserves_duplicate_values() {
         vec!["one".to_owned(), "two".to_owned()]
     );
 }
+
+#[test]
+fn uses_existing_environment_values_as_given() {
+    let marker = std::env::temp_dir().join(format!("dotenvx-env-literal-{}", std::process::id()));
+    let _ = std::fs::remove_file(&marker);
+    let command = format!("$(touch {})", marker.display());
+    let ciphertext = dotenvx_primitives::encrypt(PUBLIC, &command).unwrap();
+    let src = format!("DOTENV_PUBLIC_KEY=\"{PUBLIC}\"\nPLAIN=file\nSEALED=file\nREF=$OTHER");
+    let result = parse(
+        &src,
+        &ParseOptions {
+            process_env: HashMap::from([
+                ("PLAIN".to_owned(), command.clone()),
+                ("SEALED".to_owned(), ciphertext),
+                ("REF".to_owned(), "$HOME".to_owned()),
+                ("DOTENV_PRIVATE_KEY".to_owned(), PRIVATE.to_owned()),
+            ]),
+            ..Default::default()
+        },
+    );
+
+    assert_eq!(result.parsed["PLAIN"], command);
+    assert_eq!(result.parsed["SEALED"], command);
+    assert_eq!(result.parsed["REF"], "$HOME");
+    assert!(!marker.exists());
+}
+
+#[test]
+fn backslash_escapes_command_substitution() {
+    let marker = std::env::temp_dir().join(format!("dotenvx-escape-{}", std::process::id()));
+    let _ = std::fs::remove_file(&marker);
+    let src = format!(
+        "ESC=\\$(touch {})\nMIX=\"\\$(echo a) $(echo b)\"",
+        marker.display()
+    );
+    let result = parse(
+        &src,
+        &ParseOptions {
+            exec: true,
+            ..Default::default()
+        },
+    );
+
+    assert_eq!(
+        result.parsed["ESC"],
+        format!("$(touch {})", marker.display())
+    );
+    assert_eq!(result.parsed["MIX"], "$(echo a) b");
+    assert!(!marker.exists());
+}
+
+#[test]
+fn runs_nested_commands_but_not_command_output() {
+    let marker = std::env::temp_dir().join(format!("dotenvx-output-{}", std::process::id()));
+    let _ = std::fs::remove_file(&marker);
+    let label = format!("$(touch {})", marker.display());
+    let result = parse(
+        "NESTED=$(echo outer-$(echo inner))\nX=$(echo $LABEL)",
+        &ParseOptions {
+            process_env: HashMap::from([
+                ("PATH".to_owned(), std::env::var("PATH").unwrap()),
+                ("LABEL".to_owned(), label.clone()),
+            ]),
+            exec: true,
+            ..Default::default()
+        },
+    );
+
+    assert_eq!(result.parsed["NESTED"], "outer-inner");
+    assert_eq!(result.parsed["X"], label);
+    assert!(!marker.exists());
+}
+
+#[test]
+fn exec_is_opt_in_per_parse_and_per_key() {
+    let marker = std::env::temp_dir().join(format!("dotenvx-exec-{}", std::process::id()));
+    let _ = std::fs::remove_file(&marker);
+    let src = format!(
+        "OFF=$(touch {})\nON=$(echo ran)\nPLAIN=${{HOME}}",
+        marker.display()
+    );
+    let result = parse(
+        &src,
+        &ParseOptions {
+            process_env: HashMap::from([
+                ("PATH".to_owned(), std::env::var("PATH").unwrap()),
+                ("HOME".to_owned(), "/home".to_owned()),
+            ]),
+            exec_keys: HashMap::from([("ON".to_owned(), true)]),
+            ..Default::default()
+        },
+    );
+
+    assert_eq!(
+        result.parsed["OFF"],
+        format!("$(touch {})", marker.display())
+    );
+    assert_eq!(result.parsed["ON"], "ran");
+    assert_eq!(result.parsed["PLAIN"], "/home");
+    assert!(!marker.exists());
+    assert_eq!(result.errors.len(), 1);
+    assert_eq!(result.errors[0].code(), "EXEC_DISABLED");
+    assert!(result.errors[0].to_string().contains("OFF contains $(...)"));
+}
+
+#[test]
+fn expand_can_be_turned_off_per_parse_and_per_key() {
+    let options = ParseOptions {
+        process_env: HashMap::from([("HOME".to_owned(), "/home".to_owned())]),
+        expand: false,
+        expand_keys: HashMap::from([("ON".to_owned(), true)]),
+        ..Default::default()
+    };
+    let result = parse("OFF=${HOME}\nON=${HOME}\nESC=\\$HOME", &options);
+    assert_eq!(result.parsed["OFF"], "${HOME}");
+    assert_eq!(result.parsed["ON"], "/home");
+    assert_eq!(result.parsed["ESC"], "$HOME");
+    assert!(result.errors.is_empty());
+}

@@ -14,26 +14,40 @@ pub struct InjectSummarySources {
     pub suffix: String,
 }
 
-fn source_name(source: &str) -> &str {
+/// Human-readable custody name, without status text or decoration.
+pub fn custody_name(source: &str) -> &str {
     match source {
         "keyring" | "native" => match std::env::consts::OS {
-            "macos" => "macOS Keychain ⛉",
-            "windows" => "Windows Credential Manager ⛉",
-            "linux" => "Linux Secret Service ⛉",
-            _ => "Keyring ⛉",
+            "macos" => "Keychain",
+            "windows" => "Credential Manager",
+            "linux" => "Secret Service",
+            _ => "Keyring",
         },
-        "macosKeychain" => "macOS Keychain ⛉",
-        "windowsCredentialManager" => "Windows Credential Manager ⛉",
-        "linuxSecretService" => "Linux Secret Service ⛉",
-        "env-keys" | "file" | ".env.keys" => ".env.keys ⛉",
-        "environment" => "Env ⛉",
-        "onepassword" => "1Password ⛊",
-        "bitwarden" => "Bitwarden ⛊",
-        "armor" | "armored" => "Armor ⛨",
-        "enclaved" => "Armor Enclave ◊",
-        "" => "source unknown",
+        "macosKeychain" => "Keychain",
+        "windowsCredentialManager" => "Credential Manager",
+        "linuxSecretService" => "Secret Service",
+        "env-keys" | "file" | ".env.keys" => ".env.keys",
+        "environment" => "environment",
+        "onepassword" | "1password" => "1Password",
+        "bitwarden" => "Bitwarden",
+        "armor" | "armored" => "Armor",
+        "enclaved" => "Armor Enclave",
+        "" => "unknown",
         other => other,
     }
+}
+
+fn storage_description(source: &str) -> String {
+    match source {
+        "environment" => return "private key provided by environment".to_owned(),
+        "" => return "private key location unknown".to_owned(),
+        _ => {}
+    }
+    let icon = match source {
+        "armor" | "armored" | "enclaved" => " ⛨",
+        _ => "",
+    };
+    format!("private key stored in {}{icon}", custody_name(source))
 }
 
 /// Format the first six payload characters of a public key for terminal output.
@@ -68,9 +82,9 @@ pub fn injectsummary_sources(rows: &[InjectSummaryFile]) -> InjectSummarySources
         .map(|row| {
             let mut sources: Vec<String> = Vec::new();
             for custody in &row.key_custodies {
-                let source = source_name(custody);
-                if !sources.iter().any(|seen| seen == source) {
-                    sources.push(source.to_owned());
+                let source = storage_description(custody);
+                if !sources.iter().any(|seen| seen == &source) {
+                    sources.push(source);
                 }
             }
             let codes = if row.public_keys.is_empty() {
@@ -86,7 +100,7 @@ pub fn injectsummary_sources(rows: &[InjectSummaryFile]) -> InjectSummarySources
                 )
             };
             let custody = if !sources.is_empty() {
-                format!(" via {}", sources.join(", "))
+                format!(" — {}", sources.join(", "))
             } else {
                 String::new()
             };

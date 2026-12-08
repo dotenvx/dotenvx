@@ -8,14 +8,15 @@ pub use crypto::{
     public_key_hex, public_key_metadata, public_key_to_classic, public_key_to_v3,
     public_keys_match, ENCRYPTED_PREFIX,
 };
+pub use dotenvtoml::telemetry as dotenvtoml_telemetry;
 pub use dotenvtoml::{
     check, parsedotenvtoml, policy, profile, storagecheck, storagepolicy, CheckResult, Diagnostic,
     KeyPolicy, Policy, PolicyEntry, ProfileOptions, ResolvedPolicy, StdoutPolicy,
     StorageCheckResult, StorageKeyPolicy, StoragePolicy, ValueRules, ValueType,
 };
 pub use injectsummary::{
-    injectsummary, injectsummary_sources, injectsummary_with_metadata, public_key_display,
-    InjectSummaryFile, InjectSummarySources,
+    custody_name, injectsummary, injectsummary_sources, injectsummary_with_metadata,
+    public_key_display, InjectSummaryFile, InjectSummarySources,
 };
 pub use redact::redact;
 
@@ -24,6 +25,7 @@ use std::collections::HashMap;
 use std::fmt;
 use std::fs;
 use std::path::PathBuf;
+#[cfg(feature = "exec")]
 use std::process::Command;
 
 /// Dotenv.toml syntax position. Offset and column count UTF-16 code units, as in Node.
@@ -82,6 +84,7 @@ pub struct ExpandOptions {
     pub overload: bool,
 }
 
+#[cfg(feature = "expand")]
 pub fn expand(value: &str, options: &ExpandOptions) -> String {
     let mut env = options.running_parsed.clone();
     env.extend(options.process_env.clone());
@@ -152,40 +155,118 @@ pub struct EvaluateOptions {
     pub running_parsed: HashMap<String, String>,
 }
 
+#[cfg(feature = "exec")]
 pub fn evaluate(value: &str, options: &EvaluateOptions) -> Result<String, Error> {
+    evaluate_commands(value, options, true).map(|(output, _, _)| output)
+}
+
+/// Runs each `$(...)` once, never scanning command output, and reports whether
+/// any command ran. A `$(` preceded by
+/// an odd number of backslashes is escaped: it stays literal, minus one backslash.
+/// With `run` false, substitutions are left as text and reported as skipped.
+fn evaluate_commands(
+    value: &str,
+    options: &EvaluateOptions,
+    run: bool,
+) -> Result<(String, bool, bool), Error> {
     let mut output = value.to_owned();
-    while let Some(start) = output.find("$(") {
+    let mut ran = false;
+    let mut skipped = false;
+    let mut cursor = 0;
+    while let Some(offset) = output[cursor..].find("$(") {
+        let start = cursor + offset;
+        let backslashes = output[..start]
+            .bytes()
+            .rev()
+            .take_while(|byte| *byte == b'\\')
+            .count();
+        if backslashes % 2 == 1 {
+            output.remove(start - 1);
+            cursor = start + 1;
+            continue;
+        }
         let Some(end) = find_substitution_end(&output, start + 2) else {
             break;
         };
-        let command = &output[start + 2..end - 1];
-        let mut process = Command::new("sh");
-        process.arg("-c").arg(command);
-        for (key, value) in options
-            .process_env
-            .iter()
-            .chain(options.running_parsed.iter())
-        {
-            process.env(key, value);
+        if !run {
+            skipped = true;
+            cursor = end;
+            continue;
         }
-        let result = process.output().map_err(|error| {
-            Error::new(
-                "COMMAND_SUBSTITUTION_FAILED",
-                format!("could not evaluate command '{command}': {error}"),
-            )
-        })?;
-        if !result.status.success() {
-            return Err(Error::new(
-                "COMMAND_SUBSTITUTION_FAILED",
-                format!("could not evaluate command '{command}'"),
-            ));
-        }
-        let replacement = String::from_utf8_lossy(&result.stdout)
-            .trim_end_matches(['\r', '\n'])
-            .to_owned();
+        let replacement = run_command(&output[start + 2..end - 1], options)?;
         output.replace_range(start..end, &replacement);
+        ran = true;
+        cursor = start + replacement.len();
     }
-    Ok(output)
+    Ok((output, ran, skipped))
+}
+
+#[cfg(feature = "exec")]
+fn run_command(command: &str, options: &EvaluateOptions) -> Result<String, Error> {
+    let mut process = Command::new("sh");
+    process.arg("-c").arg(command);
+    for (key, value) in options
+        .process_env
+        .iter()
+        .chain(options.running_parsed.iter())
+    {
+        process.env(key, value);
+    }
+    let result = process.output().map_err(|error| {
+        Error::new(
+            "COMMAND_SUBSTITUTION_FAILED",
+            format!("could not evaluate command '{command}': {error}"),
+        )
+    })?;
+    if !result.status.success() {
+        return Err(Error::new(
+            "COMMAND_SUBSTITUTION_FAILED",
+            format!("could not evaluate command '{command}'"),
+        ));
+    }
+    Ok(String::from_utf8_lossy(&result.stdout)
+        .trim_end_matches(['\r', '\n'])
+        .to_owned())
+}
+
+/// Builds without the `exec` feature never run commands.
+#[cfg(not(feature = "exec"))]
+fn run_command(command: &str, _options: &EvaluateOptions) -> Result<String, Error> {
+    Err(Error::new(
+        "COMMAND_SUBSTITUTION_FAILED",
+        format!("could not evaluate command '{command}': this build does not include exec"),
+    ))
+}
+
+#[cfg(feature = "expand")]
+fn expand_value(
+    value: &str,
+    enabled: bool,
+    running: &HashMap<String, String>,
+    options: &ParseOptions,
+) -> String {
+    if !enabled {
+        return value.to_owned();
+    }
+    expand(
+        value,
+        &ExpandOptions {
+            process_env: options.process_env.clone(),
+            running_parsed: running.clone(),
+            overload: options.overload,
+        },
+    )
+}
+
+/// Builds without the `expand` feature load `${VAR}` and `$VAR` as text.
+#[cfg(not(feature = "expand"))]
+fn expand_value(
+    value: &str,
+    _enabled: bool,
+    _running: &HashMap<String, String>,
+    _options: &ParseOptions,
+) -> String {
+    value.to_owned()
 }
 
 fn find_substitution_end(value: &str, mut index: usize) -> Option<usize> {
@@ -490,6 +571,14 @@ pub struct ParseOptions {
     pub exclude_keys: Vec<String>,
     pub ring: HashMap<String, String>,
     pub key_files: Vec<PathBuf>,
+    /// Run `$(...)` command substitution. Off by default: values load as text.
+    pub exec: bool,
+    /// Per-key overrides of `exec`.
+    pub exec_keys: HashMap<String, bool>,
+    /// Expand `${VAR}` and `$VAR`. On by default.
+    pub expand: bool,
+    /// Per-key overrides of `expand`.
+    pub expand_keys: HashMap<String, bool>,
 }
 
 impl Default for ParseOptions {
@@ -502,6 +591,10 @@ impl Default for ParseOptions {
             exclude_keys: Vec::new(),
             ring: HashMap::new(),
             key_files: defaults.key_files,
+            exec: false,
+            exec_keys: HashMap::new(),
+            expand: true,
+            expand_keys: HashMap::new(),
         }
     }
 }
@@ -670,6 +763,7 @@ fn parse_with<T: Default>(
     };
     let mut running = HashMap::new();
     let mut unresolved = Vec::new();
+    let mut not_executed = Vec::new();
 
     for (name, mut value, quote) in ordered_values(src) {
         let preexisting = options.process_env.contains_key(&name) && !options.overload;
@@ -711,30 +805,45 @@ fn parse_with<T: Default>(
             }
         }
 
+        // Values from the environment are data: never run or expand them.
+        let from_file = !preexisting;
         let mut evaluated = false;
-        if !decrypted_by_server && !encrypted(&value) && quote != Some('\'') {
-            if let Ok(next) = evaluate(
+        if from_file && !decrypted_by_server && !encrypted(&value) && quote != Some('\'') {
+            let exec = cfg!(feature = "exec")
+                && options
+                    .exec_keys
+                    .get(&name)
+                    .copied()
+                    .unwrap_or(options.exec);
+            if let Ok((next, ran, skipped)) = evaluate_commands(
                 &value,
                 &EvaluateOptions {
                     process_env: options.process_env.clone(),
                     running_parsed: running.clone(),
                 },
+                exec,
             ) {
-                evaluated = next != value;
+                // A value holding a command loads as text, so it is not expanded either.
+                evaluated = ran || skipped;
+                if skipped && !not_executed.contains(&name) {
+                    not_executed.push(name.clone());
+                }
                 value = next;
             }
         }
 
-        if !decrypted_by_server && !encrypted(&value) && quote != Some('\'') && !evaluated {
-            value = expand(
-                &value,
-                &ExpandOptions {
-                    process_env: options.process_env.clone(),
-                    running_parsed: running.clone(),
-                    overload: options.overload,
-                },
-            )
-            .replace("\\$", "$");
+        if from_file
+            && !decrypted_by_server
+            && !encrypted(&value)
+            && quote != Some('\'')
+            && !evaluated
+        {
+            let expand = options
+                .expand_keys
+                .get(&name)
+                .copied()
+                .unwrap_or(options.expand);
+            value = expand_value(&value, expand, &running, options).replace("\\$", "$");
         }
         running.insert(name.clone(), value.clone());
         insert_value(&mut output.parsed, &name, value.clone());
@@ -756,6 +865,17 @@ fn parse_with<T: Default>(
         output.errors.push(Error::new(
             "DECRYPTION_FAILED",
             format!("could not decrypt {}", unresolved.join(", ")),
+        ));
+    }
+    if !not_executed.is_empty() {
+        let verb = if not_executed.len() == 1 {
+            "contains $(...) and was"
+        } else {
+            "contain $(...) and were"
+        };
+        output.errors.push(Error::new(
+            "EXEC_DISABLED",
+            format!("{} {verb} loaded as text", not_executed.join(", ")),
         ));
     }
     output

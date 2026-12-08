@@ -6,6 +6,12 @@ mod profile;
 pub use check::{check, storagecheck};
 pub use policy::{policy, storagepolicy};
 pub use profile::profile;
+
+/// Root `telemetry` setting from Dotenv.toml text. `Some(false)` opts the
+/// project out of anonymous CLI telemetry. Malformed input returns `MALFORMED_DOTENV_TOML`.
+pub fn telemetry(source: &str) -> Result<Option<bool>, Error> {
+    Ok(parser::parse(source)?.telemetry)
+}
 mod parser;
 use crate::{redact, Error};
 use indexmap::IndexMap;
@@ -68,6 +74,12 @@ pub struct StdoutPolicy {
 pub struct KeyPolicy {
     pub env: ValueRules,
     pub stdout: StdoutPolicy,
+    /// Whether `$(...)` command substitution runs for this key.
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    pub exec: bool,
+    /// Whether `${VAR}` and `$VAR` expand for this key.
+    #[serde(skip_serializing_if = "Clone::clone")]
+    pub expand: bool,
 }
 #[derive(Clone, Debug, Eq, PartialEq, Serialize)]
 pub struct ResolvedPolicy<K> {
@@ -186,11 +198,13 @@ struct Declaration {
     r#enum: Option<Vec<String>>,
     required: Option<bool>,
     redacted: Option<bool>,
+    exec: Option<bool>,
+    expand: Option<bool>,
 }
 impl Declaration {
     fn overlay(&mut self, other: &Self) {
         macro_rules! field { ($($f:ident),*) => { $(if other.$f.is_some() { self.$f = other.$f.clone(); })* }; }
-        field!(strict, r#type, min, max, r#enum, required, redacted);
+        field!(strict, r#type, min, max, r#enum, required, redacted, exec, expand);
         self.storage.overlay(&other.storage);
     }
     fn compile_file(&self, strict: bool) -> StorageKeyPolicy {
@@ -261,6 +275,8 @@ impl Declaration {
             stdout: StdoutPolicy {
                 redacted: self.redacted.unwrap_or(false),
             },
+            exec: self.exec.unwrap_or(false),
+            expand: self.expand.unwrap_or(true),
         })
     }
 }
@@ -275,6 +291,9 @@ struct Block {
 struct Document {
     required: Option<bool>,
     redacted: Option<bool>,
+    exec: Option<bool>,
+    expand: Option<bool>,
+    telemetry: Option<bool>,
     base: Block,
     blocks: IndexMap<String, Block>,
     profiles: IndexMap<String, Vec<String>>,

@@ -2,6 +2,20 @@
 
 ## Unreleased
 
+## 5.0.9 (2026-12-08)
+
+- Add `exec` and `expand` Cargo features (both default). Without `exec`, nothing can run commands and `evaluate` is not compiled. Without `expand`, `${VAR}` loads as text. Add `ParseOptions.expand` and `expand_keys` (on by default), and Dotenv.toml `expand` at the root and per key.
+
+- Accept a root `telemetry` setting in Dotenv.toml, read with `dotenvtoml_telemetry`.
+
+- BREAKING: `$(...)` command substitution is off by default. Set `ParseOptions.exec` (or per key with `exec_keys`) to run it. Otherwise values load as text and `parse` reports `EXEC_DISABLED`. Dotenv.toml accepts `exec = true` at the root and per key.
+
+- Run each `$(...)` once and keep its output as text, as shells do. Nested substitutions such as `$(echo $(whoami))` still work.
+
+- `\$(` now escapes command substitution: the text stays literal as `$(...)` and the command does not run.
+
+- Use values that already exist in the environment exactly as given. `parse` no longer expands or runs `$(...)` in them, including encrypted ones after decryption.
+
 ## 5.0.8 (2026-12-06)
 
 - Show `.env.keys` and platform-specific OS store names in custody summaries.

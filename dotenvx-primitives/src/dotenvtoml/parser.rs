@@ -7,6 +7,9 @@ struct Config {
     strict: Option<bool>,
     required: Option<bool>,
     redacted: Option<bool>,
+    exec: Option<bool>,
+    expand: Option<bool>,
+    telemetry: Option<bool>,
     storage: Option<StorageKind>,
     env: IndexMap<String, Key>,
     files: IndexMap<String, FileRules>,
@@ -49,6 +52,8 @@ struct Key {
     optional: Option<bool>,
     #[serde(alias = "redact")]
     redacted: Option<bool>,
+    exec: Option<bool>,
+    expand: Option<bool>,
     storage: Option<StorageKind>,
     r#type: Option<ValueType>,
     min: Option<Number>,
@@ -121,6 +126,8 @@ fn block(rules: FileRules) -> Result<Block, Error> {
                     .required
                     .or_else(|| key.optional.map(|optional| !optional)),
                 redacted: key.redacted,
+                exec: key.exec,
+                expand: key.expand,
             },
         );
     }
@@ -164,6 +171,9 @@ pub(super) fn parse(source: &str) -> Result<Document, Error> {
     let mut doc = Document {
         required: config.required,
         redacted: config.redacted,
+        exec: config.exec,
+        expand: config.expand,
+        telemetry: config.telemetry,
         base: block(FileRules {
             strict: config.strict,
             required: None,
