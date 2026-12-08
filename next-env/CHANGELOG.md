@@ -4,6 +4,10 @@ Release notes for the 3.x line of `@dotenvx/next-env`.
 
 ## Unreleased
 
+## 3.1.11 (2026-12-08)
+
+- Release alongside dotenvx 3.0.0-rc9. No changes to loading.
+
 ## 3.1.10 (2026-12-08)
 
 - BREAKING: `$(...)` command substitution is off by default. Set `DOTENV_EXEC=true` or add `exec = true` to Dotenv.toml (root or per key). `DOTENV_EXPAND=false` or Dotenv.toml `expand = false` turn off `${VAR}` expansion.

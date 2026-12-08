@@ -1,8 +1,8 @@
 {
   "schema": 1,
-  "version": "3.1.10",
-  "tag": "next-env-v3.1.10",
-  "source_commit": "a8f6891d066e4dadab6495a499ea9a559f8dfa4f",
+  "version": "3.1.11",
+  "tag": "next-env-v3.1.11",
+  "source_commit": "b74d8a7b3bb0708346630c51db963da38b085bc0",
   "files": {
     "index.cjs": "f8cb936f6aeaf859fe0028e71efed1fa566d7db63329bec323e6faaeef4a03a7",
     "native.cjs": "8b702777127627f97d16d9ff873cf121975c3fb4b9e96333421bf3ca82856125",
@@ -10,15 +10,15 @@
     "redaction.cjs": "56d99af39af31346d44a856237605b409d84826840c7f17267b7b25456ad6ffb",
     "redactOutput.cjs": "d56d16c1b193f6b0e5152745a8a31f6bca48bf4948d840f7ba23e1cf393acd90",
     "README.md": "d0d391800258e90b04ab1d0df5b59b4e6a785d99197f24e418ad52c57d0fd5e0",
-    "CHANGELOG.md": "6d04ba73e42aedc24e18c88e9352c87bc728435cbe4940d0b0ac3dce0b7dd607",
+    "CHANGELOG.md": "b8617911243bb63caf1be444b7e3c4060e520a9458a35f230f7f0ea55a84327a",
     "LICENSE": "2edeb009148c36c249712564871d8297d92094b88e417228e4f3ce7db59ee9ed",
-    "package.json": "2e4ac9d5e1cfeb3e71266022aa491db4449f14517c9b33fdf31a225dda81dfe3",
-    "package-lock.json": "b9250b05528e411f629a4b7b4f1631e8058b22c1856696d5261ad7f3794928b6",
+    "package.json": "4208588e150791d2e9e8d74a8467aa5eb4a0324a04a3c4cecd9a95d5004fbc57",
+    "package-lock.json": "ac5c6ce5f37f47e9632ee1337f4138e4eb892dfd9a6124c37cf1e9ddfbc28d3d",
     "tests/load-env-config.test.cjs": "a7886c396e8279ef189e3145cddebd5dc8d91d828ad66ce30ace90118d2318c9",
     "tests/fixtures/mlkem768.json": "43221b2b14ee27a09008d8238e6ecbe148b8f68771e0c12d3ebe1f05b851b1b9"
   },
   "archive": {
-    "file": "dotenvx-next-env-3.1.10.tgz",
-    "integrity": "sha512-oWLT3b5dUSd8S4in1tBvwuyfhhCjtUGEa9H8EPj980z+NEILKlEhtAL6a+dvG1J0PhPUhF6dYtfN0lc9eKO66g=="
+    "file": "dotenvx-next-env-3.1.11.tgz",
+    "integrity": "sha512-MIS95/pMpVg84JCi7WmEQ9MYqudelpE/nu1f+jT+cf5QHGlGeOwD/vSj+tayVGV3dqTQXGuBnw3aLoJ8DBqMtg=="
   }
 }
