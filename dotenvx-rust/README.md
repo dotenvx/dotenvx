@@ -6,7 +6,7 @@
 * Commit
 * Ship
 
-[Quickstart](#quickstart) · [API](https://docs.rs/dotenvx-official) · [Source](https://docs.rs/crate/dotenvx-official/latest/source/) · [Changelog](https://docs.rs/crate/dotenvx-official/1.1.9/source/CHANGELOG.md)
+[Quickstart](#quickstart) · [API](https://docs.rs/dotenvx-official) · [Source](https://docs.rs/crate/dotenvx-official/latest/source/) · [Changelog](https://docs.rs/crate/dotenvx-official/1.1.10/source/CHANGELOG.md)
 
 ## Quickstart
 

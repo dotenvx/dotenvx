@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 1.1.10 (2026-12-08)
+
+- Release alongside dotenvx 3.0.0-rc9. No changes to loading.
+
 ## 1.1.9 (2026-12-08)
 
 - `Options::expand`, `DOTENV_EXPAND=false`, or Dotenv.toml `expand = false` turn off `${VAR}` expansion.
