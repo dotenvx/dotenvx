@@ -16,7 +16,7 @@ module Dotenvx
   class << self
     attr_accessor :instrumenter
 
-    def load(*filenames, overwrite: false, ignore: [], strict: false, convention: nil, environment: nil, key_files: nil, resolve_references: false, cwd: Dir.pwd)
+    def load(*filenames, overwrite: false, ignore: [], strict: false, convention: nil, environment: nil, key_files: nil, resolve_references: false, exec: nil, expand: nil, cwd: Dir.pwd)
       env, summary, secrets = parse_files(
         *filenames,
         overwrite: overwrite,
@@ -26,6 +26,8 @@ module Dotenvx
         environment: environment,
         key_files: key_files,
         resolve_references: resolve_references,
+        exec: exec,
+        expand: expand,
         cwd: cwd
       )
       changed = update(env, overwrite: overwrite)
@@ -48,7 +50,7 @@ module Dotenvx
     end
     alias overload! overwrite!
 
-    def parse(*filenames, overwrite: false, ignore: [], strict: false, convention: nil, environment: nil, key_files: nil, resolve_references: false, cwd: Dir.pwd)
+    def parse(*filenames, overwrite: false, ignore: [], strict: false, convention: nil, environment: nil, key_files: nil, resolve_references: false, exec: nil, expand: nil, cwd: Dir.pwd)
       parse_files(
         *filenames,
         overwrite: overwrite,
@@ -58,6 +60,8 @@ module Dotenvx
         environment: environment,
         key_files: key_files,
         resolve_references: resolve_references,
+        exec: exec,
+        expand: expand,
         cwd: cwd
       ).first
     end
@@ -84,7 +88,7 @@ module Dotenvx
 
     private
 
-    def parse_files(*filenames, overwrite: false, ignore: [], strict: false, convention: nil, environment: nil, key_files: nil, resolve_references: false, cwd: Dir.pwd)
+    def parse_files(*filenames, overwrite: false, ignore: [], strict: false, convention: nil, environment: nil, key_files: nil, resolve_references: false, exec: nil, expand: nil, cwd: Dir.pwd)
       filenames = filenames.flatten
       ignored_codes = Array(ignore).grep(String)
       ignored_codes << "MISSING_ENV_FILE" if ignore == true
@@ -99,6 +103,8 @@ module Dotenvx
         strict: strict,
         ignore: ignored_codes,
         resolve_references: resolve_references,
+        exec: exec,
+        expand: expand,
         adjacent_keys: true
       )))
       result.fetch("diagnostics").each do |error|
@@ -108,7 +114,7 @@ module Dotenvx
           end
           raise ParseError.new(error.fetch("code"), error.fetch("message"))
         end
-        warn "☠ #{error.fetch("message")}"
+        warn "#{error["code"] == "EXEC_DISABLED" ? "⚠" : "☠"} #{error.fetch("message")}"
       end
       [result.fetch("values"), result.fetch("inject_summary"), result.fetch("secrets")]
     end

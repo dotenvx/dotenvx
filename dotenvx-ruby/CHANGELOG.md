@@ -4,6 +4,14 @@ All notable changes to this project will be documented in this file. See [standa
 
 ## Unreleased
 
+## 5.1.17 (2026-12-08)
+
+- Add an `expand:` option (default on). `DOTENV_EXPAND=false` and Dotenv.toml `expand = false` also turn expansion off.
+
+- BREAKING: `$(...)` command substitution is off by default. Pass `exec: true`, set `DOTENV_EXEC=true`, or add `exec = true` to Dotenv.toml.
+
+- Treat command substitution output as text, escape command substitution with `\$(`, and use environment variables that are already set exactly as given.
+
 ## 5.1.16 (2026-12-06)
 
 - Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
