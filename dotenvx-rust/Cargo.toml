@@ -1,8 +1,8 @@
 [package]
 name = "dotenvx-official"
-version = "1.1.8"
+version = "1.1.9"
 edition = "2021"
-description = "The secure dotenv for Rust—from the creator of dotenv"
+description = "Secure Dotenv for Rust—from the creator of dotenv"
 license = "BSD-3-Clause"
 homepage = "https://github.com/dotenvx/dotenvx/tree/main/dotenvx-rust#readme"
 repository = "https://github.com/dotenvx/dotenvx"
@@ -11,13 +11,16 @@ publish = ["crates-io"]
 include = ["/src/**", "/tests/**", "/Cargo.toml", "/Cargo.lock", "/README.md", "/CHANGELOG.md", "/LICENSE"]
 
 [features]
+default = ["exec", "expand"]
+exec = ["dotenvx-primitives/exec"]
+expand = ["dotenvx-primitives/expand"]
 1password = []
 bitwarden = []
 events = ["dep:time", "dep:ureq"]
 telemetry = ["events"]
 
 [dependencies]
-dotenvx-primitives = "=5.0.8"
+dotenvx-primitives = "=5.0.9"
 serde = { version = "1", features = ["derive"] }
 serde_json = "1"
 time = { version = "0.3", optional = true }

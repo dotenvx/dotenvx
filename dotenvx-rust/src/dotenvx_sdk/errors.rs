@@ -17,6 +17,10 @@ fn help(code: &str) -> Option<&'static str> {
         "PLAINTEXT_ENV" => Some("https://github.com/dotenvx/dotenvx/issues/1060"),
         "COMMAND_EXITED_WITH_CODE" => Some("https://github.com/dotenvx/dotenvx/issues/new"),
         "COMMAND_SUBSTITUTION_FAILED" => Some("https://github.com/dotenvx/dotenvx/issues/532"),
+        #[cfg(feature = "exec")]
+        "EXEC_DISABLED" => Some("add exec = true to Dotenv.toml or pass --exec"),
+        #[cfg(not(feature = "exec"))]
+        "EXEC_DISABLED" => Some("use a dotenvx build that includes exec"),
         "DECRYPTION_FAILED" => Some("https://github.com/dotenvx/dotenvx/issues/757"),
         "INVALID_COLOR" => Some("must be 256 colors"),
         "INVALID_CONVENTION" => Some("https://github.com/dotenvx/dotenvx/issues/761"),

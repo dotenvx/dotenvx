@@ -2,6 +2,16 @@
 
 ## Unreleased
 
+## 1.1.9 (2026-12-08)
+
+- `Options::expand`, `DOTENV_EXPAND=false`, or Dotenv.toml `expand = false` turn off `${VAR}` expansion.
+
+- BREAKING: `$(...)` command substitution is off by default. Enable it with `Options::exec`, `DOTENV_EXEC=true`, or `exec = true` in Dotenv.toml.
+
+- BREAKING: `load()` is no longer always strict. Problems such as a missing file are printed to stderr and loading continues, matching the other SDKs. Add `load_with(Options { strict, exec, expand })`; `strict: true` restores the old errors.
+
+- Treat command substitution output as text, escape command substitution with `\$(`, and use environment variables that are already set exactly as given.
+
 ## 1.1.8 (2026-12-06)
 
 - Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.

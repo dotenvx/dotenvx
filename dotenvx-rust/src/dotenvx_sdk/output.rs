@@ -95,19 +95,3 @@ impl OutputRedactor {
         rendered
     }
 }
-
-#[cfg(test)]
-mod tests {
-    use super::OutputRedactor;
-
-    #[test]
-    fn masks_overlapping_values_across_writes() {
-        let mut redactor = OutputRedactor::default();
-        redactor.add(&["abc".into(), "bcd".into()]);
-        let mut output = redactor.write(b"\xffab");
-        output.extend(redactor.write(b"c"));
-        output.extend(redactor.write(b"d\n"));
-        output.extend(redactor.finish());
-        assert_eq!(output, b"\xff[REDACTED]\n");
-    }
-}

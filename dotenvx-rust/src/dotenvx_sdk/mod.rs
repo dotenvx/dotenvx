@@ -57,6 +57,10 @@ pub struct LoadOptions {
     pub resolve_references: bool,
     pub no_1password: bool,
     pub no_bitwarden: bool,
+    /// Run `$(...)` command substitution. Overrides DOTENV_EXEC and Dotenv.toml `exec`.
+    pub exec: Option<bool>,
+    /// Expand `${VAR}` and `$VAR`. Overrides DOTENV_EXPAND and Dotenv.toml `expand`.
+    pub expand: Option<bool>,
 }
 
 impl Default for LoadOptions {
@@ -78,6 +82,8 @@ impl Default for LoadOptions {
             resolve_references: false,
             no_1password: false,
             no_bitwarden: false,
+            exec: None,
+            expand: None,
         }
     }
 }
@@ -121,6 +127,28 @@ pub fn quiet(primary: Option<&str>, legacy: Option<&str>) -> bool {
 }
 
 impl LoadOptions {
+    /// The option, else DOTENV_EXEC (or DOTENV_CONFIG_EXEC). None defers to Dotenv.toml.
+    pub fn exec(&self) -> Option<bool> {
+        self.exec
+            .or_else(|| self.env_flag(["DOTENV_EXEC", "DOTENV_CONFIG_EXEC"]))
+    }
+
+    /// The option, else DOTENV_EXPAND (or DOTENV_CONFIG_EXPAND). None defers to Dotenv.toml.
+    pub fn expand(&self) -> Option<bool> {
+        self.expand
+            .or_else(|| self.env_flag(["DOTENV_EXPAND", "DOTENV_CONFIG_EXPAND"]))
+    }
+
+    fn env_flag(&self, names: [&str; 2]) -> Option<bool> {
+        names.iter().find_map(
+            |name| match self.process_env.get(*name).map(String::as_str) {
+                Some("true") => Some(true),
+                Some("false") => Some(false),
+                _ => None,
+            },
+        )
+    }
+
     pub fn quiet(&self) -> bool {
         quiet(
             self.process_env.get("DOTENV_QUIET").map(String::as_str),
@@ -166,6 +194,12 @@ impl Diagnostic {
 }
 
 impl Loaded {
+    /// Show a non-fatal notice without counting it as an error.
+    fn warn(&mut self, warning: Diagnostic, reporter: &mut impl FnMut(&Diagnostic)) {
+        reporter(&warning);
+        self.diagnostics.push(warning);
+    }
+
     fn report(&mut self, error: Diagnostic, reporter: &mut impl FnMut(&Diagnostic)) -> bool {
         self.fatal |= error.strict;
         self.error_count += 1;
@@ -296,6 +330,18 @@ fn load_inner(
         ring: HashMap::new(),
         include_keys: Vec::new(),
         exclude_keys: Vec::new(),
+        exec: options.exec().unwrap_or(settings.exec),
+        exec_keys: if options.exec().is_some() {
+            HashMap::new()
+        } else {
+            settings.exec_keys.clone()
+        },
+        expand: options.expand().unwrap_or(settings.expand),
+        expand_keys: if options.expand().is_some() {
+            HashMap::new()
+        } else {
+            settings.expand_keys.clone()
+        },
     };
     let policy_files: Vec<_> = selection
         .sources
@@ -521,6 +567,18 @@ fn load_inner(
                 continue;
             }
             if ignored.contains(error.code()) {
+                continue;
+            }
+            if error.code() == "EXEC_DISABLED" && !result.strict {
+                result.warn(
+                    Diagnostic {
+                        code: error.code().into(),
+                        message: format_error(error.code(), &error.to_string()),
+                        strict: false,
+                        path: filename.map(str::to_owned),
+                    },
+                    &mut reporter,
+                );
                 continue;
             }
             if result.report(

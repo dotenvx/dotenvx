@@ -1,12 +1,12 @@
 [![dotenvx](https://dotenvx.com/banner.png?v2)](https://dotenvx.com)
 
-*The secure dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
+*Secure Dotenv*–from the creator of [`dotenv`](https://github.com/motdotla/dotenv).
 
 * Encrypt
 * Commit
 * Ship
 
-[Quickstart](#quickstart) · [API](https://docs.rs/dotenvx-official) · [Source](https://docs.rs/crate/dotenvx-official/latest/source/) · [Changelog](https://docs.rs/crate/dotenvx-official/1.1.8/source/CHANGELOG.md)
+[Quickstart](#quickstart) · [API](https://docs.rs/dotenvx-official) · [Source](https://docs.rs/crate/dotenvx-official/latest/source/) · [Changelog](https://docs.rs/crate/dotenvx-official/1.1.9/source/CHANGELOG.md)
 
 ## Quickstart
 
@@ -40,8 +40,22 @@ cargo run
 `dotenvx_official::load()` returns an `io::Result<HashMap<String, String>>`.
 Read configuration from the returned map. It includes existing process
 environment values, which take precedence over file values. When files share a
-key, the first file wins. The function leaves the process environment alone and
-returns an error if a selected file is missing or a required value fails to decrypt.
+key, the first file wins. The function leaves the process environment alone. Loading problems, such as a
+missing file or a value that fails to decrypt, are printed to stderr and loading
+continues, as in the other dotenvx SDKs.
+
+Use `load_with` to change that. `strict: true` (or `strict = true` in
+Dotenv.toml) returns the first problem as an error. `exec` runs `$(...)`
+command substitution, which is off by default, and `expand: Some(false)` turns
+off `${VAR}` expansion.
+
+```rust
+let env = dotenvx_official::load_with(dotenvx_official::Options {
+    strict: true,
+    exec: Some(true),
+    ..Default::default()
+})?;
+```
 
 Paths are relative to the working directory. With the default settings,
 `load()` selects files in this order:

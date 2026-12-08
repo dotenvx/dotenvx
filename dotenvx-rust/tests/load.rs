@@ -6,7 +6,19 @@ fn child_load() {
         return;
     };
     if scenario == "missing" {
-        assert!(dotenvx_official::load().is_err());
+        assert!(dotenvx_official::load().is_ok());
+        let strict = dotenvx_official::Options {
+            strict: true,
+            ..Default::default()
+        };
+        assert!(dotenvx_official::load_with(strict).is_err());
+    } else if scenario == "exec" {
+        assert_eq!(dotenvx_official::load().unwrap()["SHA"], "$(echo abc)");
+        let exec = dotenvx_official::Options {
+            exec: Some(true),
+            ..Default::default()
+        };
+        assert_eq!(dotenvx_official::load_with(exec).unwrap()["SHA"], "abc");
     } else {
         let values = dotenvx_official::load().unwrap();
         assert_eq!(values["HELLO"], "World");
@@ -26,8 +38,10 @@ fn public_api_loads_plaintext_and_encrypted_files_without_mutating_the_process()
     fs::create_dir(&directory).unwrap();
     let pair = dotenvx_primitives::keypair(None).unwrap();
     let ciphertext = dotenvx_primitives::encrypt(&pair.public_key, "World").unwrap();
-    for scenario in ["plaintext", "encrypted", "missing"] {
-        let text = if scenario == "encrypted" {
+    for scenario in ["plaintext", "encrypted", "missing", "exec"] {
+        let text = if scenario == "exec" {
+            "SHA=$(echo abc)\n".to_owned()
+        } else if scenario == "encrypted" {
             format!(
                 "DOTENV_PUBLIC_KEY={}\nHELLO={ciphertext}\nEXISTING=file\n",
                 pair.public_key

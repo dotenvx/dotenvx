@@ -365,7 +365,7 @@ dependencies = [
 
 [[package]]
 name = "dotenvx-official"
-version = "1.1.8"
+version = "1.1.9"
 dependencies = [
  "dotenvx-primitives",
  "serde",
@@ -376,9 +376,9 @@ dependencies = [
 
 [[package]]
 name = "dotenvx-primitives"
-version = "5.0.8"
+version = "5.0.9"
 source = "registry+https://github.com/rust-lang/crates.io-index"
-checksum = "37876cf004c840505128482ca53a9e90cabd7fb5f4505d8ed6c9de8a4b8752ad"
+checksum = "2066c305bf6bc1ae09507877ac09815e54b6485a4b5e9eb5d8708cca5801f158"
 dependencies = [
  "base64 0.22.1",
  "ecies",

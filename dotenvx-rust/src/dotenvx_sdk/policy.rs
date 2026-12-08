@@ -2,10 +2,27 @@ use dotenvx_primitives::{check, policy, Diagnostic};
 use std::collections::{HashMap, HashSet};
 use std::{fs, io};
 
-#[derive(Default)]
 pub struct Settings {
     pub strict: bool,
+    /// Root `exec`/`expand`, and the resolved value for each key declared under [env].
+    pub exec: bool,
+    pub exec_keys: HashMap<String, bool>,
+    pub expand: bool,
+    pub expand_keys: HashMap<String, bool>,
     source: Option<String>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            strict: false,
+            exec: false,
+            exec_keys: HashMap::new(),
+            expand: true,
+            expand_keys: HashMap::new(),
+            source: None,
+        }
+    }
 }
 
 /// Read only the current directory. Empty file selection resolves root defaults,
@@ -16,8 +33,23 @@ pub fn read(cwd: &std::path::Path) -> Result<Settings, String> {
     };
     let resolved = policy(&source, Some(""))
         .map_err(|error| crate::dotenvx_sdk::format_error(error.code(), &error.to_string()))?;
+    let root = resolved.keys.get("*");
     Ok(Settings {
-        strict: resolved.keys.get("*").is_some_and(|rule| rule.env.strict),
+        strict: root.is_some_and(|rule| rule.env.strict),
+        exec: root.is_some_and(|rule| rule.exec),
+        exec_keys: resolved
+            .keys
+            .iter()
+            .filter(|(key, _)| key.as_str() != "*")
+            .map(|(key, rule)| (key.clone(), rule.exec))
+            .collect(),
+        expand: root.is_none_or(|rule| rule.expand),
+        expand_keys: resolved
+            .keys
+            .iter()
+            .filter(|(key, _)| key.as_str() != "*")
+            .map(|(key, rule)| (key.clone(), rule.expand))
+            .collect(),
         source: Some(source),
     })
 }
