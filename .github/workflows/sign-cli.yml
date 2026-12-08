@@ -1,0 +1,59 @@
+name: sign-cli
+run-name: Sign dotenvx ${{ inputs.version || github.event.client_payload.version }}
+
+# Signs the core CLI release archives with Sigstore (keyless, GitHub OIDC) and
+# publishes a <archive>.sigstore.json bundle next to each one, on the GitHub
+# release here and on install.dotenvx.com. Forge dispatches `cli-release` after
+# it has published a release; workflow_dispatch re-signs an existing one.
+#
+# This workflow only sees finished archives, the same files anyone can
+# download. It never checks out or fetches source from elsewhere.
+#
+# Verify a download with:
+#   cosign verify-blob --bundle dotenvx-<ver>-<os>-<arch>.tar.gz.sigstore.json \
+#     --certificate-identity https://github.com/dotenvx/dotenvx/.github/workflows/sign-cli.yml@refs/heads/main \
+#     --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+#     dotenvx-<ver>-<os>-<arch>.tar.gz
+on:
+  repository_dispatch:
+    types: [cli-release]
+  workflow_dispatch:
+    inputs:
+      version:
+        description: Existing CLI version to sign (e.g. 3.0.0 or 3.0.0-rc9)
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+jobs:
+  sign:
+    # The signing identity is pinned to main; a run from any other ref would
+    # produce signatures that installers reject.
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # R2 credentials only reach this job after the release environment's
+    # reviewers approve it, like every other publish job here.
+    environment: release
+    concurrency: dotenvx-sign-cli
+    permissions:
+      contents: write # upload .sigstore.json bundles to the release
+      id-token: write # keyless signing
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: sigstore/cosign-installer@881c63bd87e38389154debd8331404ce7ca8a3ab # v4.1.4
+        with:
+          cosign-release: v3.1.6
+      - name: Sign and publish Sigstore bundles
+        env:
+          CLI_VERSION: ${{ inputs.version || github.event.client_payload.version }}
+          GH_TOKEN: ${{ github.token }}
+          CLOUDFLARE_R2_ACCESS_KEY_ID: ${{ secrets.CLOUDFLARE_R2_ACCESS_KEY_ID }}
+          CLOUDFLARE_R2_SECRET_ACCESS_KEY: ${{ secrets.CLOUDFLARE_R2_SECRET_ACCESS_KEY }}
+          CLOUDFLARE_R2_BUCKET: ${{ secrets.CLOUDFLARE_R2_BUCKET }}
+          CLOUDFLARE_R2_ENDPOINT: ${{ secrets.CLOUDFLARE_R2_ENDPOINT }}
+        run: bash .github/scripts/sign-cli.sh

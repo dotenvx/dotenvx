@@ -31,3 +31,29 @@ If the registry is still processing an accepted upload, rerun only verification
 later. Do not bump, republish, or move tags to fix propagation delays. Changes to
 publish scripts on `main` apply to future release tags; existing tags retain
 their original code.
+
+## CLI signatures
+
+Forge dispatches `cli-release` after it publishes a CLI release here.
+`sign-cli.yml` (environment `release`) signs the 12 core archives keyless with
+Sigstore and uploads `<archive>.sigstore.json` beside each archive on the GitHub
+release and on install.dotenvx.com. It only handles published archives and
+refuses to sign unless GitHub and install.dotenvx.com serve identical bytes.
+Re-runs keep bundles that already verify. To sign an existing release by hand:
+
+```sh
+gh workflow run sign-cli.yml --repo dotenvx/dotenvx --ref main -f version=3.0.0-rc9
+```
+
+Verify any archive:
+
+```sh
+cosign verify-blob \
+  --bundle dotenvx-3.0.0-rc9-darwin-arm64.tar.gz.sigstore.json \
+  --certificate-identity https://github.com/dotenvx/dotenvx/.github/workflows/sign-cli.yml@refs/heads/main \
+  --certificate-oidc-issuer https://token.actions.githubusercontent.com \
+  dotenvx-3.0.0-rc9-darwin-arm64.tar.gz
+```
+
+The signing identity is pinned to `main`. Renaming the workflow or signing from
+another branch breaks verification in the install script.
