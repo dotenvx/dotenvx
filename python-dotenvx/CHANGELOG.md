@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+## 3.1.12 (2026-12-08)
+
+- Release alongside dotenvx 3.0.0-rc9. No changes to loading.
+
 ## 3.1.11 (2026-12-08)
 
 - Add an `expand` option (default on). `DOTENV_EXPAND=false` and Dotenv.toml `expand = false` also turn expansion off.
