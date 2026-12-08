@@ -62,6 +62,8 @@ function optionsFor (options = {}, method = 'config') {
     no_1password: options.no1Password === true,
     no_bitwarden: options.noBitwarden === true
   }
+  if (options.exec !== undefined) input.exec = options.exec
+  if (options.expand !== undefined) input.expand = options.expand
   if (keyFiles !== undefined) input.key_files = (Array.isArray(keyFiles) ? keyFiles : [keyFiles]).map(filePath)
   if (method !== 'parse') input.custody_cli = resolveCli({ env })
   return { input, options, target, env }
@@ -79,10 +81,12 @@ function report (loaded, prepared, summary = false) {
   const { options, env } = prepared
   const silent = options.logLevel === 'silent'
   const quiet = options.quiet === true || (env.DOTENV_QUIET ?? env.DOTENV_CONFIG_QUIET) === 'true'
+  const warning = diagnostic => diagnostic.code === 'EXEC_DISABLED' && !diagnostic.strict
   for (const diagnostic of loaded.diagnostics) {
-    if (!silent) process.stderr.write(`☠ ${diagnostic.message}\n`)
+    if (!silent) process.stderr.write(`${warning(diagnostic) ? '⚠' : '☠'} ${diagnostic.message}\n`)
   }
-  const error = loaded.diagnostics.length ? diagnosticError(loaded.diagnostics.at(-1)) : undefined
+  const errors = loaded.diagnostics.filter(diagnostic => !warning(diagnostic))
+  const error = errors.length ? diagnosticError(errors.at(-1)) : undefined
   if (loaded.fatal) throw error || new Error('dotenvx loading failed')
   if (summary && !quiet && !silent && !['error', 'warn'].includes(options.logLevel) && !loaded.error_count && loaded.files.length) {
     process.stderr.write(`${loaded.inject_summary}\n`)
@@ -106,10 +110,13 @@ function parse (source, options = {}) {
   const result = JSON.parse(native.parseEnv(source.toString(), JSON.stringify({
     process_env: prepared.input.process_env,
     private_key: options.privateKey,
-    overload: prepared.input.overload
+    overload: prepared.input.overload,
+    exec: options.exec,
+    expand: options.expand
   })))
   const ignored = new Set(prepared.input.ignore)
   result.diagnostics = result.diagnostics.filter(error => !ignored.has(error.code))
+  result.diagnostics = result.diagnostics.map(error => ({ ...error, strict: options.strict === true }))
   report({ ...result, fatal: options.strict === true && result.diagnostics.length > 0 }, prepared)
   return result.parsed
 }

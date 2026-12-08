@@ -1,4 +1,4 @@
-const common = ['processEnv', 'overload', 'override', 'strict', 'ignore', 'logLevel']
+const common = ['processEnv', 'overload', 'override', 'strict', 'ignore', 'logLevel', 'exec', 'expand']
 const loading = [...common, 'path', 'envs', 'cwd', 'envKeysFile', 'keyFiles', 'convention', 'environment', 'encoding', 'quiet', 'resolveReferences', 'no1Password', 'noBitwarden', 'noArmor', 'noKeyring', 'noNative', 'token']
 const allowed = {
   config: new Set(loading),
@@ -6,7 +6,7 @@ const allowed = {
   get: new Set([...loading, 'all', 'format'])
 }
 const sourceOptions = new Set(['type', 'value'])
-const booleans = ['overload', 'override', 'strict', 'quiet', 'all', 'resolveReferences', 'no1Password', 'noBitwarden', 'noArmor', 'noKeyring', 'noNative']
+const booleans = ['overload', 'override', 'strict', 'exec', 'expand', 'quiet', 'all', 'resolveReferences', 'no1Password', 'noBitwarden', 'noArmor', 'noKeyring', 'noNative']
 
 function record (value, keys, context) {
   if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {

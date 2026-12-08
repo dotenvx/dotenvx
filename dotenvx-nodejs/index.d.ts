@@ -10,6 +10,10 @@ export interface ConfigOptions {
   overload?: boolean;
   override?: boolean;
   strict?: boolean;
+  /** Run $(...) command substitution. Overrides DOTENV_EXEC and Dotenv.toml exec. */
+  exec?: boolean;
+  /** Expand ${VAR} references (default true). Overrides DOTENV_EXPAND and Dotenv.toml expand. */
+  expand?: boolean;
   ignore?: string | string[];
   envKeysFile?: string | URL | Array<string | URL>;
   keyFiles?: string | URL | Array<string | URL>;
@@ -32,6 +36,10 @@ export interface ParseOptions {
   processEnv?: Environment;
   privateKey?: string;
   overload?: boolean;
+  /** Run $(...) command substitution. Overrides DOTENV_EXEC. */
+  exec?: boolean;
+  /** Expand ${VAR} references (default true). Overrides DOTENV_EXPAND. */
+  expand?: boolean;
   override?: boolean;
   strict?: boolean;
   ignore?: string | string[];
