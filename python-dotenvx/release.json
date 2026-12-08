@@ -1,13 +1,13 @@
 {
-  "version": "3.1.10",
-  "tag": "python-v3.1.10",
+  "version": "3.1.11",
+  "tag": "python-v3.1.11",
   "artifacts": "github-release",
-  "source_commit": "be4fe1b0b4895290c5e85a33fda797ece15f559a",
+  "source_commit": "1635a0d6f5d9706e29b463cf61807a31b1f1751e",
   "wheels": {
-    "python_dotenvx-3.1.10-cp38-abi3-macosx_10_12_x86_64.whl": "bd688eee74f4eccc66d34835757d1b3e34ca88dca9e962209ee9407a7282c844",
-    "python_dotenvx-3.1.10-cp38-abi3-macosx_11_0_arm64.whl": "beb491f2409303ca93407793f696c628bb3b22c51aced9b3790cedb4714cf0cb",
-    "python_dotenvx-3.1.10-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "53bb8b3333908da59c1f770ea72bfe6a9c5f429cbb1be7b179839bf8c52be050",
-    "python_dotenvx-3.1.10-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "f3df791bab0839bb047c8e7ac7b18ce77de09dfd52642bd036e7770e08fd7cc0",
-    "python_dotenvx-3.1.10-cp38-abi3-win_amd64.whl": "3b90e9fc76fc462bb8b05c2aa17d557d5241f68cb3cb54ca7dbc659b36c97f42"
+    "python_dotenvx-3.1.11-cp38-abi3-macosx_10_12_x86_64.whl": "44146896261b15ffc156535c23aabb33b6508655c83e8b59b61ba8957ea8df3d",
+    "python_dotenvx-3.1.11-cp38-abi3-macosx_11_0_arm64.whl": "9481202357ac7ca4cc4bb1a0906654d282fa368b40e6b97f7c9677edd2e726ce",
+    "python_dotenvx-3.1.11-cp38-abi3-manylinux2014_aarch64.manylinux_2_17_aarch64.whl": "7dfd8330737311c69803ebf7e02715ca8fe7b8ea97d2aaaa32efe2032e3ac816",
+    "python_dotenvx-3.1.11-cp38-abi3-manylinux2014_x86_64.manylinux_2_17_x86_64.whl": "d93652051da7a419b953b22682b55b5c04a8b6a19e894d0a297323338b8c40bc",
+    "python_dotenvx-3.1.11-cp38-abi3-win_amd64.whl": "afdd2373ef22d63a93594b4ca5e3a5d30b2086aad487516fd5aac43ea4d04bd5"
   }
 }

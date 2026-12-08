@@ -30,7 +30,8 @@ def _paths(value):
 
 
 def _load(dotenv_path=None, *, stream=None, override=False, strict=False,
-          ignore=(), convention=None, key_files=None, resolve_references=False):
+          ignore=(), convention=None, key_files=None, resolve_references=False,
+          exec=None, expand=None):
     if stream is not None:
         sources = [{"type": "inline", "value": stream.read()}]
     else:
@@ -48,11 +49,14 @@ def _load(dotenv_path=None, *, stream=None, override=False, strict=False,
         "ignore": [ignore] if isinstance(ignore, str) else list(ignore),
         "adjacent_keys": True,
         "resolve_references": resolve_references,
+        "exec": exec,
+        "expand": expand,
     })))
     for error in result["diagnostics"]:
         if error["strict"]:
             raise RuntimeError(error["message"])
-        print("☠ " + error["message"], file=sys.stderr)
+        mark = "⚠ " if error["code"] == "EXEC_DISABLED" else "☠ "
+        print(mark + error["message"], file=sys.stderr)
     return result
 
 
@@ -63,12 +67,15 @@ def dotenv_values(
         ignore=(),
         convention: Optional[str] = None,
         key_files=None,
-        resolve_references: bool = False
+        resolve_references: bool = False,
+        exec: Optional[bool] = None,
+        expand: Optional[bool] = None
 ) -> Values:
     """Load resolved values without changing ``os.environ``."""
     return _load(dotenv_path, stream=stream, override=True,
                  strict=strict, ignore=ignore, convention=convention, key_files=key_files,
-                 resolve_references=resolve_references)["values"]
+                 resolve_references=resolve_references, exec=exec,
+                 expand=expand)["values"]
 
 
 def _load_into_environment(dotenv_path, **options) -> Values:
@@ -92,12 +99,15 @@ def load_dotenv(
         ignore=(),
         convention: Optional[str] = None,
         key_files=None,
-        resolve_references: bool = False
+        resolve_references: bool = False,
+        exec: Optional[bool] = None,
+        expand: Optional[bool] = None
 ) -> bool:
     """Load values into ``os.environ`` using the shared Rust loader."""
     return bool(_load_into_environment(
         dotenv_path, stream=stream, override=override, strict=strict, ignore=ignore,
         convention=convention, key_files=key_files, resolve_references=resolve_references,
+        exec=exec, expand=expand,
     ))
 
 
@@ -105,10 +115,12 @@ def load_dotenvx(
         dotenv_path: Optional[PathInput] = None,
         override: bool = False,
         *, strict: bool = False, ignore=(), convention=None, key_files=None,
-        resolve_references: bool = False
+        resolve_references: bool = False, exec: Optional[bool] = None,
+        expand: Optional[bool] = None
 ) -> Values:
     """Load into ``os.environ`` and return the resolved values."""
     return _load_into_environment(
         dotenv_path, override=override, strict=strict, ignore=ignore,
         convention=convention, key_files=key_files, resolve_references=resolve_references,
+        exec=exec, expand=expand,
     )
