@@ -1,44 +1,44 @@
 {
   "schema": 1,
-  "version": "3.0.0-rc8",
-  "tag": "nodejs-v3.0.0-rc8",
-  "source_commit": "45521fbd048a344fb26fe8c6d1305352a6736b20",
+  "version": "3.0.0-rc9",
+  "tag": "nodejs-v3.0.0-rc9",
+  "source_commit": "ea8ab8093eec8b6fc8d7782e922f356d481af248",
   "packages": {
     "@dotenvx/dotenvx-darwin-arm64": {
-      "file": "dotenvx-dotenvx-darwin-arm64-3.0.0-rc8.tgz",
-      "integrity": "sha512-Zq4+aQyN47D0WsEaYDATtQAv0UI/G6gQgHiCKJqOWfpiYPvp3RHqrK3tjz4Ux4UlvcaPx+siVRr6p4EvsqmIjQ=="
+      "file": "dotenvx-dotenvx-darwin-arm64-3.0.0-rc9.tgz",
+      "integrity": "sha512-5uyRtZlrUSf7KTpYc4RUPyNRw476mkkCSfdg3SC+ZCpv8Pb743hRcP53Mb7NzOJzyIOS3bFe2bVrXWx+jsgw/g=="
     },
     "@dotenvx/dotenvx-darwin-x86_64": {
-      "file": "dotenvx-dotenvx-darwin-x86_64-3.0.0-rc8.tgz",
-      "integrity": "sha512-LbExgnkyLIqaYyfaHVlmXzJMdtIxqtNSg4+8qyewDt4ATnEh9Iem9XsTcWKjnac32F1bOpqzBoeUm/5DbwbFuw=="
+      "file": "dotenvx-dotenvx-darwin-x86_64-3.0.0-rc9.tgz",
+      "integrity": "sha512-7QxzMohVPgTxExyFxgJ717Y0Ce7/HyBRkuvFwiPyLZURo0Qvv++Rjut5eb5ookwoeYGMMpeYgTipnMYpQ1Z/gg=="
     },
     "@dotenvx/dotenvx-linux-x86_64": {
-      "file": "dotenvx-dotenvx-linux-x86_64-3.0.0-rc8.tgz",
-      "integrity": "sha512-w24+3mnk5I+P5+LeC/O4XUcm3HyCOQ84zhQfj1biqPo7CucNCFjecH+yRwlTpi0D5LgnGOxejtnF95McXa9Ltw=="
+      "file": "dotenvx-dotenvx-linux-x86_64-3.0.0-rc9.tgz",
+      "integrity": "sha512-ZWqbAIi78nDz+bxHvB0pqezeshypp69LZ5w6/HGpfpnLrcw4LEjbZfQ/ztsTE0UcjTKcu2w81thz2QDgjSyn5w=="
     },
     "@dotenvx/dotenvx-linux-arm64": {
-      "file": "dotenvx-dotenvx-linux-arm64-3.0.0-rc8.tgz",
-      "integrity": "sha512-sRMPGoEfKXKxjNAVRV2zBzQd0gFOQAYR3q8Nu2dDVWoBQjj2pGJE3N72vF4NEZ71GXeml4lPeG0kLRklLJk8ew=="
+      "file": "dotenvx-dotenvx-linux-arm64-3.0.0-rc9.tgz",
+      "integrity": "sha512-e5npURGTZM/1Wh7v15PCvxmpeRDVekHhEUoBmcsRvjs45ExIgEh8M2UIn5YIbBHcSfpUXd9TnFPfBAAo21DVfg=="
     },
     "@dotenvx/dotenvx-linux-x86_64-musl": {
-      "file": "dotenvx-dotenvx-linux-x86_64-musl-3.0.0-rc8.tgz",
-      "integrity": "sha512-g4EeZNTqk0weiOVoGXEgxjFQiloW6Bk9DH8PVbP6QZey6acmsIQhDlHiE0AIZEZdXQ5d2YzpUaJIQBoiPzUjfw=="
+      "file": "dotenvx-dotenvx-linux-x86_64-musl-3.0.0-rc9.tgz",
+      "integrity": "sha512-l2SLRvA1yB0Egxi6bvtdfzzo34KbGHi/F3UqoTTfOcrbDwZveE5HaF/+tmLhuUfH0z4cxUi5WKGwktWjY9Igdg=="
     },
     "@dotenvx/dotenvx-linux-arm64-musl": {
-      "file": "dotenvx-dotenvx-linux-arm64-musl-3.0.0-rc8.tgz",
-      "integrity": "sha512-riZjVnynr1K9DCgOZBDjmjFEvEmW1EomLl3v1e+pOmjwqeFOMutRUbTbmzvVZnpz/XYLhezD1odb9np07inlyw=="
+      "file": "dotenvx-dotenvx-linux-arm64-musl-3.0.0-rc9.tgz",
+      "integrity": "sha512-55d3Bq/Ca5OHWfPwcO+0a2xN19MrC39hq/bH0hRn4oL0CMBnC2/j1qydVEGDH9iqCZG5q2UURhJlK0CADC+/LA=="
     },
     "@dotenvx/dotenvx-windows-x86_64": {
-      "file": "dotenvx-dotenvx-windows-x86_64-3.0.0-rc8.tgz",
-      "integrity": "sha512-Wa3HwCdYgHG2EYDe5b4DUYTutg7Sg2H2ypIG/UexP6vriYny4Rugt+3sX+OhvCtSbPUA+L0t++2rb9JuLNRNSw=="
+      "file": "dotenvx-dotenvx-windows-x86_64-3.0.0-rc9.tgz",
+      "integrity": "sha512-1eXBzW6hTNZNNbCR3VJXlWvCEDa8Bz+c6bknT5MY6hNrnlcooEwsWKr3/YI1JixN+KRPwdsW+CvpBDotLW4BJw=="
     },
     "@dotenvx/dotenvx-windows-arm64": {
-      "file": "dotenvx-dotenvx-windows-arm64-3.0.0-rc8.tgz",
-      "integrity": "sha512-X4Ro4D5mCUKAW/OIegiyTIDHb5bLWUtbVCdZJrhUX+4eEMP+KV74LBCmAilOGZ1WzEXpG3obxV5ORQ9W9+dYrQ=="
+      "file": "dotenvx-dotenvx-windows-arm64-3.0.0-rc9.tgz",
+      "integrity": "sha512-nkd1H2SgwwN9pN2GWTb+tXbIuLD57rnI3RQAVlQYfFoPXc4GBD+3JNhzFkZ8HYuilpGxhCHSjF45EocuqlELMA=="
     },
     "@dotenvx/dotenvx": {
-      "file": "dotenvx-dotenvx-3.0.0-rc8.tgz",
-      "integrity": "sha512-J+P6rDiKoxa7QDoPE6LUQ/+f6D7Th/0nRQyZLeotGGubE77x0aOje5LnbvGBvPjgSgJt9gZ5Jqzm/OlnHj3ecw=="
+      "file": "dotenvx-dotenvx-3.0.0-rc9.tgz",
+      "integrity": "sha512-MMGJqqo6wmGL7VmtMyXb7NHBHcTdfBSOAef7smyh7HSGhF82MRqTYrlu0XgP/vB5A2eE7MoCtMnR70vrqatSmA=="
     }
   }
 }

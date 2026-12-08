@@ -1,6 +1,6 @@
 {
   "name": "@dotenvx/dotenvx",
-  "version": "3.0.0-rc8",
+  "version": "3.0.0-rc9",
   "description": "the secure dotenv—from the creator of dotenv",
   "license": "BSD-3-Clause",
   "homepage": "https://github.com/dotenvx/dotenvx/tree/main/dotenvx-nodejs#readme",
@@ -74,14 +74,14 @@
     "provenance": true
   },
   "optionalDependencies": {
-    "@dotenvx/dotenvx-darwin-arm64": "3.0.0-rc8",
-    "@dotenvx/dotenvx-darwin-x86_64": "3.0.0-rc8",
-    "@dotenvx/dotenvx-linux-x86_64": "3.0.0-rc8",
-    "@dotenvx/dotenvx-linux-arm64": "3.0.0-rc8",
-    "@dotenvx/dotenvx-linux-x86_64-musl": "3.0.0-rc8",
-    "@dotenvx/dotenvx-linux-arm64-musl": "3.0.0-rc8",
-    "@dotenvx/dotenvx-windows-x86_64": "3.0.0-rc8",
-    "@dotenvx/dotenvx-windows-arm64": "3.0.0-rc8"
+    "@dotenvx/dotenvx-darwin-arm64": "3.0.0-rc9",
+    "@dotenvx/dotenvx-darwin-x86_64": "3.0.0-rc9",
+    "@dotenvx/dotenvx-linux-x86_64": "3.0.0-rc9",
+    "@dotenvx/dotenvx-linux-arm64": "3.0.0-rc9",
+    "@dotenvx/dotenvx-linux-x86_64-musl": "3.0.0-rc9",
+    "@dotenvx/dotenvx-linux-arm64-musl": "3.0.0-rc9",
+    "@dotenvx/dotenvx-windows-x86_64": "3.0.0-rc9",
+    "@dotenvx/dotenvx-windows-arm64": "3.0.0-rc9"
   },
   "author": "@motdotla",
   "keywords": [
