@@ -1,114 +1,71 @@
 # Changelog
 
-## Unreleased (3.0)
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
-- Replace the JavaScript implementation with a small Node.js SDK backed by dotenvx-sdk.
-- Support CommonJS, ESM, preload entry points, and TypeScript with no runtime JavaScript dependencies.
-- Distribute the native SDK and fallback CLI through eight exact-version optional platform packages.
+## [Unreleased](https://github.com/dotenvx/dotenvx/compare/v2.38.2...main)
+
+dotenvx 3.0 is rebuilt in Rust. Existing `.env` files, encrypted values, and Classic keys keep working.
+
+### Added
+
+* **Rust core:** faster startup, loading, and decryption in a much smaller executable, shared by the CLI and every SDK.
+* **Language SDKs:** Node.js, Python, Ruby, PHP, Go, Rust, and Next.js, all on the same engine. The npm package is now a thin wrapper with no runtime JavaScript dependencies.
+* **Custom installs:** `dotenvx custom` adds or removes commands and integrations from your binary. `dotenvx info` shows what's in it.
+* **Dotenv.toml:** one project file for required variables, types, allowed values, encrypted/plaintext storage rules, and output redaction.
+* **Key custody:** store and retrieve private keys through keyring (the OS secret store: macOS Keychain, Windows Credential Manager, or Linux Secret Service), Armor, 1Password, or Bitwarden. Keyring is in the default build, so keys stored by 2.x keep working.
+* **Encryption envelope:** a new self-describing format for keys and ciphertext, with optional post-quantum ML-KEM-768 (`--algo mlkem768`). Migrate existing files with `encrypt --format 3`.
+* **Signed releases:** CLI archives are signed with Sigstore.
+
+### Breaking
+
+* `$(...)` command substitution is off by default. Turn it on with `exec = true` in Dotenv.toml, `--exec`, or `DOTENV_EXEC=true`.
+* `Dotenv.toml` replaces `Envfile` and `Dotenvxfile`. Validation runs during loading, so `--profile`, `spec`, and `check` are removed.
+* Redaction is configured in `Dotenv.toml`. `--mask` and `run --redact` are removed.
+* `protect` replaces the deprecated `gitignore`, `precommit`, and `prebuild` commands.
+* Some commands and integrations are now optional build features. Check yours with `dotenvx info`.
+* Removed: `get --include-key` / `--exclude-key` (pass key names or globs), `encrypt` / `decrypt --key` / `--exclude-key` (use storage rules), `set -c`, `DOTENV_F`, `armor move`, `armor curl`, and `feedback`.
+* `get` sorts keys alphabetically. Argument errors exit `2` and missing executables exit `127`. On Unix, `run` replaces itself with the child process when redaction is off.
+* Node.js: `get()` is synchronous, secret references need `resolveReferences: true`, and `set()`, `ls()`, `withEvents()`, `flushEvents()`, `logger`, `setLogLevel`, `getColor`, and `bold` are removed. The npm CLI prefers an installed standalone dotenvx; set `DOTENVX_CLI` to choose.
+* The `parsedotenvxfile` primitive is renamed `parsedotenvtoml`.
+
+## 3.0.0-rc9 (2026-12-08)
+
+* Add `dotenvx backup`, which shows what Dotenvx Backup is and opens backup.dotenvx.com. It's listed under Custody in `dotenvx help`, between keyring and armor.
+* Show a short Backup notice when `encrypt` creates a new private key. Armor team members are pointed to `dotenvx armor up` instead.
+* Name where the key lives (Keychain or a vault) when re-encrypting a file whose key isn't in `.env.keys`.
+* Fix `dotenvx armor --help`, and report Armor timeouts as timeouts.
+* Sign CLI release archives with cosign (Sigstore). Each archive has a matching `.sigstore.json` bundle.
+
+## 3.0.0-rc8 (2026-12-08)
+
+* Add `exec` and `expand` build features, both in the default build, so custom builds can compile either out. Add `--expand` / `--no-expand`, `DOTENV_EXPAND` (alias `DOTENV_CONFIG_EXPAND`) and Dotenv.toml `expand = false` (root or per key). Expansion stays on by default.
+* Add `dotenvx telemetry off|on` to save the telemetry setting, and honor a root `telemetry = false` in Dotenv.toml to opt a project out.
+* Move macOS settings to `~/.config/dotenvx` (or `$XDG_CONFIG_HOME/dotenvx`). While `~/Library/Preferences/dotenvx` exists, its files are copied over when missing or newer, and settings are written to both places so 2.x keeps working.
+* Honor `DO_NOT_TRACK=1` (or `true`) to skip anonymous telemetry, alongside `DOTENVX_NO_TELEMETRY=true`.
+* BREAKING: `$(...)` command substitution is off by default. Enable it with `exec = true` in Dotenv.toml (root or per key), `--exec`, or `DOTENV_EXEC=true`. `--no-exec` turns it off. When off, values load as text with an `EXEC_DISABLED` warning, which is an error under `--strict`.
+* Treat command substitution output as text, as shells do: `$(...)` in a command's output is no longer run. Nested substitutions such as `$(echo $(whoami))` still work.
+* Escape command substitution with `\$(`. `ESC=\$(date)` now loads as the literal `$(date)`.
+* Use environment variables that are already set exactly as given. When a key is set in both the environment and a `.env` file, its environment value is no longer expanded and `$(...)` in it is no longer run.
+* Node.js SDK: `config`, `get` and `parse` take `exec` and `expand` options.
+* Rename `install` to `custom` (`dotenvx custom --add armor`). `install` stays as a hidden alias so existing scripts keep working.
+
+## 3.0.0-rc7 (2026-12-06)
+
+* Node.js SDK: Use `dotenvx sdk resolve` for delegated key resolution, with compatibility for older CLIs.
+
+## 3.0.0-rc6 (2026-12-06)
+
+* Rename `sdk keyring` to `sdk resolve`, preserving `keyring` as a hidden compatibility alias.
+* Fall back to `.env.keys` when default keyring storage is unavailable, including CI. Explicit `--custody keyring` continues to require successful keyring storage.
+* Keep `gitignore`, `precommit`, and `prebuild` working with deprecation warnings while hiding them from CLI help listings.
+* Update ML-KEM-768 key custody when moving keys to and from Armor, so `armor up` leaves encrypted files able to decrypt through Armor.
+* Accept ML-KEM-768 public keys in `armor show`.
+* Match ML-KEM public keys case-sensitively when uploading or downloading private keys.
 
 ## 3.0.0-rc3 (2026-12-03)
 
-- Add built-in ML-KEM-768/AES-256-GCM envelope support to the SDK through the shared primitives and loader, including Base64 public keys and private seeds.
-- Add `--algo mlkem768` to CLI `encrypt` and `set`. `get` and `run` detect the algorithm from the envelope, and subsequent edits preserve the existing algorithm and format.
-
-# Changelog
-
-All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
-
-## 3.0.0-rc2
-
-> **BREAKING: Native OS key storage now requires an explicit install option.**
-> The default and Armor builds do **not** include Native. If dotenvx 2.x stored
-> your private keys in macOS Keychain, Linux Secret Service, or Windows Credential
-> Manager, run **`dotenvx install --add native`** before using those keys with 3.x.
-> Without this feature, the CLI cannot retrieve private keys from the OS store;
-> encrypted values that depend on those keys will not decrypt unless the matching
-> key is supplied through another enabled source, such as the environment or
-> `.env.keys`. Existing OS-stored keys are preserved. New private keys default to
-> `.env.keys`.
-
-## 3.0.0-rc1
-
-### Added
-
-* Add `encrypt --format 3` and `--format classic` to migrate formats while keeping the same key. Matching local private keys are converted too.
-
-### Changed
-
-* Fix `get` and `run` to accept Classic and v3 private keys with either ciphertext format.
-* Safely fall back to Classic keys when looking up v3 keys.
-* Include Native OS key storage in default builds so existing keys stored by 2.x continue to work. New private keys default to `.env.keys`; OS storage remains an explicit custody choice. Native can still be removed with `dotenvx install --remove native`.
-
-## 3.0.0-rc0
-
-### Added
-
-* **Faster:** Rebuilt in Rust for faster startup, loading, and decryption, with a substantially smaller executable.
-* **Custom Installs:** Choose which commands and integrations ship in your binary with dotenvx install. Ship only run in production; excluded commands and their exclusive dependencies stay out of the executable. Add or remove features as needed—updates preserve your choices.
-* **Language Support:** Native integrations for Node.js, Ruby, Python, PHP, Go, Rust, and Next.js, powered by the same Rust engine.
-* **Dotenv.toml:** Define required variables, types, allowed values, encrypted/plaintext storage rules, and output redaction in one project configuration file.
-* **Key Custody:** Store and retrieve keys through Native, Armor, 1Password, or Bitwarden. Inspect custody and list stored keys from the CLI.
-* **Encryption Envelope:** A new, self-describing format for public keys, private keys, and encrypted values, with explicit version and algorithm identifiers, a ciphertext key identifier, and optional key-custody metadata. Existing Classic keys and encrypted files remain supported.
-
-### Changed
-
-* **BREAKING:** Replace `Envfile` and `Dotenvxfile` configuration with `Dotenv.toml`. Only `Dotenv.toml` and lowercase `dotenv.toml` are discovered; legacy files are no longer loaded.
-* **BREAKING:** On Unix, `run` replaces itself with the child process when redaction is disabled. With redaction enabled, output passes through pipes rather than a PTY, which can affect terminal behavior.
-* **BREAKING:** Argument errors exit with status `2`; missing executables exit with status `127`.
-* **BREAKING:** `get` sorts output keys alphabetically instead of preserving insertion order.
-* **BREAKING:** Node.js `get()` is synchronous, with `getSync` as an alias. `await get()` still works, but `.then()` and `.catch()` no longer do; failures throw synchronously.
-* **BREAKING:** Node.js secret-reference resolution requires `resolveReferences: true`.
-* **BREAKING:** The npm CLI prefers an installed standalone dotenvx over its bundled binary. Its version may differ from the npm package version, and command failures do not trigger fallback. Set `DOTENVX_CLI` to select an executable explicitly.
-* **BREAKING:** Armor, Native, 1Password, Bitwarden, `protect`, `ls`, and `genexample` require their corresponding build features. Deprecated `gitignore`, `precommit`, and `prebuild` commands are also optional.
-* Generate new keypairs using the encryption envelope format. Existing Classic public keys continue producing Classic ciphertext.
-* Resolve matching environment private keys before local key files and remote custody. Locally pulled keys work without changing custody metadata.
-* Apply `Dotenv.toml` rules during loading, file edits, encryption, decryption, and protection. File-specific rules override root rules; the first selected file takes precedence.
-* Validate loaded and declared variables without validating unrelated machine variables. Redaction changes displayed output, not the values applications receive.
-* Leave an env file unchanged if any selected value fails to decrypt.
-* Install into the current executable’s directory, support `--directory` overrides, and verify downloads with SHA-256.
-* Resolve custom-build dependencies automatically, reject incompatible removals, and skip installations that would make no changes.
-* Use `dotenvx info` to inspect the installed build and `dotenvx uninstall` to remove its executable while preserving configuration and project files.
-* Use a required Git filter for `dotenvx protect`, enforcing storage policy before staging. Use `dotenvx protect --docker` to check storage policy and Docker ignore rules.
-* Distribute Node.js native addons and the bundled CLI through exact-version platform packages. Python uses Maturin-built native wheels instead of runtime CLI downloads.
-* Share Armor sessions between the Node and Rust implementations. Store bearer tokens in the OS credential store, with configuration-file fallback; mask token output unless `--unmask` is supplied.
-* Show file activity with `--verbose` and variable decisions, custody details, and executable selection with `--debug`. Diagnostics go to stderr without secret values.
-* Prefer `--file` and `--keys-file` in help output; retain `--env-file` and `--env-keys-file` as hidden aliases.
-* Use native filesystem error messages and skip absent convention files unless strict mode is enabled.
-
-### Removed
-
-* **BREAKING:** Remove the legacy policy workflow’s `--profile` flag, `spec` command, and standalone `check` command. Validation now happens during loading.
-* **BREAKING:** Remove `get --include-key` / `-ik` and `--exclude-key` / `-ek`. Select multiple keys or quoted glob patterns instead: `dotenvx get HELLO PORT` or `dotenvx get 'PUBLIC*'`.
-* **BREAKING:** Remove `encrypt` and `decrypt` key-selection flags: `--key` / `-k` and `--exclude-key` / `-ek`. Use `Dotenv.toml` storage rules instead.
-* **BREAKING:** Remove `--mask` from `run`, `get`, and `decrypt`, along with library `mask` options. Configure redaction in `Dotenv.toml`.
-* **BREAKING:** Remove `run --redact`. Configure redaction in `Dotenv.toml`.
-* **BREAKING:** Remove the `set -c` encryption shorthand.
-* **BREAKING:** Stop reading `DOTENV_F`. Use `DOTENV_FILE`, `DOTENV_PATH`, or explicit file arguments.
-* **BREAKING:** Remove `armor move`; move keys between teams through the Armor UI. Also remove `dotenvx armor curl` and `dotenvx feedback`.
-* **BREAKING:** Remove Node.js SDK `set()` and `ls()` methods. Use the corresponding CLI commands.
-* **BREAKING:** Remove Node.js `withEvents()` and `flushEvents()`. SDK loading no longer automatically sends Armor activity events.
-* **BREAKING:** Remove Node.js `logger`, `setLogLevel`, `getColor`, and `bold` exports.
-* **BREAKING:** Rename the public `parsedotenvxfile` primitive to `parsedotenvtoml`, without a compatibility alias.
-* Remove Python’s `dotenvx-postinstall`, runtime CLI downloads, and legacy setuptools build configuration.
-
-[Unreleased](https://github.com/dotenvx/dotenvx/compare/v2.38.2...main)
-
-### Added
-
-* Introduce `Dotenvxfile`: declare environment rules, fail early with strict validation, control plaintext/encrypted storage, and redact secret output from one file ([#1038](https://github.com/dotenvx/dotenvx/pull/1038), [#1042](https://github.com/dotenvx/dotenvx/pull/1042), [#1043](https://github.com/dotenvx/dotenvx/pull/1043), [#1044](https://github.com/dotenvx/dotenvx/pull/1044)).
-* Add interactive `transfer` command to move private keys between stores ([#1048](https://github.com/dotenvx/dotenvx/pull/1048)).
-
-### Changed
-
-* Make `protect` a main command and apply `Dotenvxfile` storage rules when protecting Git commits and Docker builds ([#1045](https://github.com/dotenvx/dotenvx/pull/1045), [#1046](https://github.com/dotenvx/dotenvx/pull/1046)).
-
-### Breaking changes
-
-* Replace `Envfile` with `Dotenvxfile`. Remove `--profile`, `spec`, and the standalone `check` command; environment validation now runs automatically during loading.
-* Remove `native`, `1password`, and `bitwarden` transfer commands. Armor commands and key loading integrations remain available.
-* Remove deprecated `gitignore`, `precommit`, and `prebuild` commands, including their `ext` aliases. Use `protect` for Git protection and `protect --docker` for Docker checks.
-* Remove `--mask` from `run`, `get`, and `decrypt`, and remove library `mask` options.
-* Remove `run --redact`. Configure output redaction through `Dotenvxfile` instead.
+* Add built-in ML-KEM-768/AES-256-GCM envelope support to the SDK through the shared primitives and loader, including Base64 public keys and private seeds.
+* Add `--algo mlkem768` to CLI `encrypt` and `set`. `get` and `run` detect the algorithm from the envelope, and subsequent edits preserve the existing algorithm and format.
 
 ## [2.38.2](https://github.com/dotenvx/dotenvx/compare/v2.38.1...v2.38.2) (2026-10-20)
 
