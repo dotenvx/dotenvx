@@ -24,13 +24,6 @@ function optionsFor (options = {}, method = 'config') {
   const target = options.processEnv ?? process.env
   if (!target || typeof target !== 'object' || Array.isArray(target)) throw new TypeError('processEnv must be an object')
   const env = environment(target)
-  if (options.noArmor === true) env.DOTENVX_NO_ARMOR = 'true'
-  if (options.noKeyring === true || options.noNative === true) {
-    env.DOTENVX_NO_KEYRING = 'true'
-    env.DOTENVX_NO_NATIVE = 'true' // Compatibility with older standalone CLIs.
-  }
-  if (options.no1Password === true) env.DOTENVX_NO_1PASSWORD = 'true'
-  if (options.noBitwarden === true) env.DOTENVX_NO_BITWARDEN = 'true'
   if (options.token !== undefined) env.DOTENVX_ARMOR_TOKEN = String(options.token)
   let sources = []
   let implicit = true
@@ -58,9 +51,7 @@ function optionsFor (options = {}, method = 'config') {
     ignore: typeof options.ignore === 'string' ? options.ignore.split(',') : options.ignore || [],
     convention: options.convention,
     environment_name: options.environment,
-    resolve_references: options.resolveReferences ?? false,
-    no_1password: options.no1Password === true,
-    no_bitwarden: options.noBitwarden === true
+    resolve_references: options.resolveReferences ?? false
   }
   if (options.exec !== undefined) input.exec = options.exec
   if (options.expand !== undefined) input.expand = options.expand

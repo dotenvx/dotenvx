@@ -23,12 +23,6 @@ export interface ConfigOptions {
   quiet?: boolean;
   logLevel?: 'error' | 'warn' | 'info' | 'silent';
   resolveReferences?: boolean;
-  no1Password?: boolean;
-  noBitwarden?: boolean;
-  noArmor?: boolean;
-  noKeyring?: boolean;
-  /** @deprecated Use noKeyring. */
-  noNative?: boolean;
   token?: string;
 }
 

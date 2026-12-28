@@ -1,18 +1,21 @@
 const common = ['processEnv', 'overload', 'override', 'strict', 'ignore', 'logLevel', 'exec', 'expand']
-const loading = [...common, 'path', 'envs', 'cwd', 'envKeysFile', 'keyFiles', 'convention', 'environment', 'encoding', 'quiet', 'resolveReferences', 'no1Password', 'noBitwarden', 'noArmor', 'noKeyring', 'noNative', 'token']
+const loading = [...common, 'path', 'envs', 'cwd', 'envKeysFile', 'keyFiles', 'convention', 'environment', 'encoding', 'quiet', 'resolveReferences', 'token']
 const allowed = {
   config: new Set(loading),
   parse: new Set([...common, 'privateKey']),
   get: new Set([...loading, 'all', 'format'])
 }
 const sourceOptions = new Set(['type', 'value'])
-const booleans = ['overload', 'override', 'strict', 'exec', 'expand', 'quiet', 'all', 'resolveReferences', 'no1Password', 'noBitwarden', 'noArmor', 'noKeyring', 'noNative']
+// 2.x options that turned off a place to look for private keys.
+const removed = new Set(['noArmor', 'noNative', 'noKeyring', 'no1Password', 'noBitwarden', 'noOps'])
+const booleans = ['overload', 'override', 'strict', 'exec', 'expand', 'quiet', 'all', 'resolveReferences']
 
 function record (value, keys, context) {
   if (!value || typeof value !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(value))) {
     throw new TypeError(`dotenvx ${context} must be an options object`)
   }
   for (const name of Reflect.ownKeys(value)) {
+    if (!keys.has(name) && removed.has(name)) throw new TypeError(`${name} was removed in dotenvx 3.0. Just delete it.`)
     if (!keys.has(name)) throw new TypeError(`Unsupported dotenvx ${context} option: ${String(name)}`)
   }
 }

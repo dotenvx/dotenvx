@@ -24,6 +24,7 @@ dotenvx 3.0 is rebuilt in Rust. Existing `.env` files, encrypted values, and Cla
 * `protect` replaces the deprecated `gitignore`, `precommit`, and `prebuild` commands.
 * Some commands and integrations are now optional build features. Check yours with `dotenvx info`.
 * Removed: `get --include-key` / `--exclude-key` (pass key names or globs), `encrypt` / `decrypt --key` / `--exclude-key` (use storage rules), `set -c`, `DOTENV_F`, `armor move`, `armor curl`, and `feedback`.
+* Removed: `--no-armor`, `--no-native`, `--no-1password` and `--no-bitwarden`, the `DOTENVX_NO_ARMOR`, `DOTENVX_NO_NATIVE`, `DOTENVX_NO_1PASSWORD` and `DOTENVX_NO_BITWARDEN` environment variables, and the Node.js `noArmor`, `noNative`, `no1Password` and `noBitwarden` options. The private key in your environment or `.env.keys` is used first, so just delete them. For `encrypt --no-native`, use `encrypt --custody env-keys`.
 * `get` sorts keys alphabetically. Argument errors exit `2` and missing executables exit `127`. On Unix, `run` replaces itself with the child process when redaction is off.
 * Node.js: `get()` is synchronous, secret references need `resolveReferences: true`, and `set()`, `ls()`, `withEvents()`, `flushEvents()`, `logger`, `setLogLevel`, `getColor`, and `bold` are removed. The npm CLI prefers an installed standalone dotenvx; set `DOTENVX_CLI` to choose.
 * The `parsedotenvxfile` primitive is renamed `parsedotenvtoml`.
