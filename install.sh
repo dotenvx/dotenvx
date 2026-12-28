@@ -311,11 +311,30 @@ checksums_url() {
   return 0
 }
 
+# prints the first whitespace-separated field of each line
+first_field() {
+  local field rest
+  while read -r field rest || [ -n "$field" ]; do
+    printf '%s\n' "$field"
+  done
+}
+
+# prints the checksum listed for exactly this filename, or nothing
+checksum_for() {
+  local sum name rest
+  while read -r sum name rest || [ -n "$sum" ]; do
+    if [ "$name" = "$1" ]; then
+      printf '%s\n' "$sum"
+      return 0
+    fi
+  done < "$2"
+}
+
 sha256_of_file() {
   if command -v sha256sum >/dev/null 2>&1; then
-    sha256sum "$1" | awk '{print $1}'
+    sha256sum "$1" | first_field
   elif command -v shasum >/dev/null 2>&1; then
-    shasum -a 256 "$1" | awk '{print $1}'
+    shasum -a 256 "$1" | first_field
   elif command -v openssl >/dev/null 2>&1; then
     openssl dgst -sha256 "$1" | sed 's/.*= *//'
   else
@@ -329,7 +348,7 @@ verify_checksum() {
   local expected
   local actual
 
-  expected=$(awk -v name="$(filename)" '$2 == name { print $1 }' "$checksums_path" | head -n 1)
+  expected=$(checksum_for "$(filename)" "$checksums_path")
   if [ -z "$expected" ]; then
     echo "[INSTALLATION_FAILED] no checksum found for [$(filename)]"
     return 1
@@ -350,7 +369,7 @@ verify_checksum() {
 }
 
 checksum_fingerprint() {
-  awk -v name="$(filename)" '$2 == name { print substr($1, 1, 7) }' "$1" | head -n 1
+  printf '%.7s\n' "$(checksum_for "$(filename)" "$1")"
 }
 
 progress_bar() {
