@@ -23,6 +23,7 @@ RUN set -eu; \
     tar -xzf "$archive" -C /usr/local/bin; \
     rm -f "$archive" "$archive.sha256"; \
     chmod +x /usr/local/bin/dotenvx; \
-    dotenvx --version
+    ln -s dotenvx /usr/local/bin/dx; \
+    dx --version
 
 ENTRYPOINT ["/usr/local/bin/dotenvx"]
