@@ -60,10 +60,12 @@ class Dotenvx < Formula
 
   def install
     bin.install "dotenvx"
+    bin.install_symlink "dotenvx" => "dx"
   end
 
   test do
     assert_match version.to_s, shell_output("#{bin}/dotenvx --version")
+    assert_match version.to_s, shell_output("#{bin}/dx --version")
   end
 end
 RUBY
