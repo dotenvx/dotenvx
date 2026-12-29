@@ -11,9 +11,9 @@
 ## Usage
 
 ```sh
-$ dotenvx encrypt
+$ dx encrypt
 $ git commit -am "encrypted .env"
-$ dotenvx run -- yourapp
+$ dx run -- yourapp
 ```
 
 [![A plain .env, the same .env encrypted with Dotenvx, and the encrypted .env committed in a repo. Go ahead. Commit it.](https://dotenvx.com/assets/img/screenshots/home/1-commit-it.png)](https://dotenvx.com)
@@ -42,7 +42,7 @@ curl -sfS https://dotenvx.sh | sh
 **Encrypt** your .env file. The values become ciphertext and only your private key can unlock them. The key goes in your OS keyring.
 
 ```sh
-$ dotenvx encrypt
+$ dx encrypt
 ◈ encrypted .env (039 D06) — private key stored in Keychain
 ```
 
@@ -56,7 +56,7 @@ $ git commit -m "encrypt .env"
 **Ship** your code and secrets together. Dotenvx decrypts your secrets and injects them into your app at runtime. Any language, framework, or platform.
 
 ```sh
-$ dotenvx run -- node index.js
+$ dx run -- node index.js
 ⟐ injected env (2) from .env (039 D06) — private key stored in Keychain
 Hello Secret
 ```
