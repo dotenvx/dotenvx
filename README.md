@@ -92,16 +92,6 @@ console.log(`Hello ${process.env.HELLO}`)
 
 &nbsp;
 
-## Coding agents
-
-Your agent writes your `.env` files too. This skill makes it encrypt every one, and never print a secret.
-
-```sh
-npx skills add dotenvx/dotenvx
-```
-
-&nbsp;
-
 ## Your private keys
 
 Anyone with a private key can decrypt your secrets. Choose where yours live.

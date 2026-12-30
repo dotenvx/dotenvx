@@ -14,7 +14,6 @@ dotenvx 3.0 is rebuilt in Rust. Existing `.env` files, encrypted values, and Cla
 * **Dotenv.toml:** one project file for required variables, types, allowed values, encrypted/plaintext storage rules, and output redaction.
 * **Key custody:** store and retrieve private keys through keyring (the OS secret store: macOS Keychain, Windows Credential Manager, or Linux Secret Service), Armor, 1Password, or Bitwarden. Keyring is in the default build, so keys stored by 2.x keep working.
 * **Encryption envelope:** a new self-describing format for keys and ciphertext, with optional post-quantum ML-KEM-768 (`--algo mlkem768`). Migrate existing files with `encrypt --format 3`.
-* **Agent skill:** ships in the npm package. Your coding agent encrypts every `.env` file and never prints a secret. `npx skills add dotenvx/dotenvx`, or `npx skills sync` if the package is already installed.
 * **Signed releases:** CLI archives are signed with Sigstore.
 
 ### Breaking
