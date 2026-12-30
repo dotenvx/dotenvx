@@ -20,7 +20,9 @@ const platforms = {
   'win32-arm64': { name: '@dotenvx/dotenvx-windows-arm64', os: 'win32', cpu: 'arm64', runner: 'windows-11-arm' }
 }
 const names = [...Object.values(platforms).map(entry => entry.name), core]
-const sdkFiles = ['index.cjs', 'index.mjs', 'index.d.ts', 'config.cjs', 'config.mjs', 'config.d.ts', 'native.cjs', 'bin/dotenvx.cjs', 'lib/cli.cjs', 'lib/native-package.cjs', 'lib/platforms.cjs', 'lib/redaction.cjs', 'lib/redactOutput.cjs', 'lib/validateOptions.cjs', 'README.md', 'CHANGELOG.md', 'LICENSE']
+const sdkFiles = ['index.cjs', 'index.mjs', 'index.d.ts', 'config.cjs', 'config.mjs', 'config.d.ts', 'native.cjs', 'bin/dotenvx.cjs', 'lib/cli.cjs', 'lib/native-package.cjs', 'lib/platforms.cjs', 'lib/redaction.cjs', 'lib/redactOutput.cjs', 'lib/validateOptions.cjs', 'skills/dotenvx/SKILL.md', 'README.md', 'CHANGELOG.md', 'LICENSE']
+// The skill ships from rc16. Archives before it don't have it.
+const sdkFilesFor = version => Number(version.match(/\d+$/)[0]) > 15 ? sdkFiles : sdkFiles.filter(file => !file.startsWith('skills/'))
 const publishConfig = { access: 'public', tag: 'next', registry, provenance: true }
 const repoInfo = { type: 'git', url: `git+https://github.com/${repository}.git`, directory: 'dotenvx-nodejs' }
 const equal = (a, b) => JSON.stringify(a) === JSON.stringify(b)
@@ -56,8 +58,8 @@ function inspectArchive (archive, name, version, { policy = true, root } = {}) {
   const pkg = JSON.parse(tar(archive, 'package.json').toString())
   if (pkg.name !== name || pkg.version !== version || pkg.private !== undefined && pkg.private !== false || pkg.scripts) throw new Error('Unexpected archive identity, private flag, or lifecycle scripts')
   const entry = Object.values(platforms).find(item => item.name === name)
-  const files = name === core ? [...sdkFiles, 'package.json'] : ['package.json', 'LICENSE', 'dotenvx.node', entry.os === 'win32' ? 'dotenvx.exe' : 'dotenvx']
-  const directories = name === core ? ['package', 'package/lib', 'package/bin'] : ['package']
+  const files = name === core ? [...sdkFilesFor(version), 'package.json'] : ['package.json', 'LICENSE', 'dotenvx.node', entry.os === 'win32' ? 'dotenvx.exe' : 'dotenvx']
+  const directories = name === core ? ['package', 'package/lib', 'package/bin', 'package/skills', 'package/skills/dotenvx'] : ['package']
   const listing = tar(archive).toString().split(/\r?\n/).filter(Boolean)
   if (listing.some(item => !files.map(file => `package/${file}`).includes(item) && !directories.includes(item.replace(/\/$/, '')))) throw new Error('Unexpected archive file, directory, or path')
   const modes = execFileSync('tar', ['-tvzf', archive], { encoding: 'utf8' }).split(/\r?\n/).filter(Boolean)
@@ -67,8 +69,8 @@ function inspectArchive (archive, name, version, { policy = true, root } = {}) {
   }
   if (name === core) {
     validatePackage(pkg)
-    if (!equal(pkg.files, sdkFiles)) throw new Error('Core file allowlist differs from the release policy')
-    if (root) for (const file of sdkFiles) {
+    if (!equal(pkg.files, sdkFilesFor(version))) throw new Error('Core file allowlist differs from the release policy')
+    if (root) for (const file of sdkFilesFor(version)) {
       const archiveBytes = tar(archive, file)
       const sourceBytes = fs.readFileSync(path.join(root, file))
       // Git may normalize text line endings on Windows; binary assets never use this path.
