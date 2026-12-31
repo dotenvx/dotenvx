@@ -16,7 +16,7 @@ $ git commit -am "encrypted .env"
 $ dx run -- yourapp
 ```
 
-<a href="https://dotenvx.com/assets/img/screenshots/home/dx.png"><img src="https://dotenvx.com/assets/img/screenshots/home/dx.png" alt="The dx command in a terminal, listing every Dotenvx command: run, get, set, encrypt, armor, backup, custom and more." width="440"></a>
+<a href="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif"><img src="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif" alt="A plain .env file being encrypted: line by line, each secret scrambles and turns into ciphertext." width="440"></a>
 
 &nbsp;
 
@@ -151,7 +151,7 @@ Node 20 and up has its own `--env-file` flag, and it raises this error when the 
 
 ## Screenshots
 
-<a href="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif"><img src="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif" alt="A plain .env file being encrypted: line by line, each secret scrambles and turns into ciphertext." width="440"></a>
+<a href="https://dotenvx.com/assets/img/screenshots/home/dx.png"><img src="https://dotenvx.com/assets/img/screenshots/home/dx.png" alt="The dx command in a terminal, listing every Dotenvx command: run, get, set, encrypt, armor, backup, custom and more." width="440"></a>
 
 <a href="https://dotenvx.com/assets/img/screenshots/home/editor.png"><img src="https://dotenvx.com/assets/img/screenshots/home/editor.png" alt="A project open in a text editor: an encrypted .env file on top and its Dotenv.toml below." width="440"></a>
 
