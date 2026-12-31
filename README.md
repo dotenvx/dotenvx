@@ -92,14 +92,17 @@ console.log(`Hello ${process.env.HELLO}`)
 
 &nbsp;
 
-## Your private keys
+## Custody
 
 Anyone with a private key can decrypt your secrets. Choose where yours live.
 
-* [**Keyring**](https://dotenvx.com/docs/custody/keyring/) – the default. macOS Keychain, Windows Credential Manager, or Linux Secret Service.
-* [**Armor ⛨**](https://dotenvx.com/armor/) – for software teams. Moves keys off your team's devices.
-* [**.env.keys**](https://dotenvx.com/docs/custody/env-keys/) – a file on your machine.
-* [**1Password**](https://dotenvx.com/docs/custody/1password/) and [**Bitwarden**](https://dotenvx.com/docs/custody/bitwarden/) – the password manager you already use. Needs a [custom build](https://dotenvx.com/docs/cli/custom/).
+| Custody | Where your private keys live |
+| :-- | :-- |
+| [**Keyring**](https://dotenvx.com/docs/custody/keyring/) | macOS Keychain, Windows Credential Manager, or Linux Secret Service. The default. |
+| [**Armor&nbsp;⛨**](https://dotenvx.com/docs/custody/armor/) | Off your team's devices. For software teams. |
+| [**1Password**](https://dotenvx.com/docs/custody/1password/) | Your 1Password vault. Needs a [custom build](https://dotenvx.com/docs/cli/custom/). |
+| [**Bitwarden**](https://dotenvx.com/docs/custody/bitwarden/) | Your Bitwarden vault. Needs a [custom build](https://dotenvx.com/docs/cli/custom/). |
+| [**.env.keys**](https://dotenvx.com/docs/custody/env-keys/) | A file on your machine. |
 
 &nbsp;
 
