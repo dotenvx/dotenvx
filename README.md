@@ -2,7 +2,7 @@
 
 *Secure Dotenv*–from the creator of [dotenv](https://github.com/motdotla/dotenv).
 
-[Install](https://dotenvx.com/docs/install/) · [Quickstart](https://dotenvx.com/docs/quickstart/) · [Docs](https://dotenvx.com/docs/)
+[Install](https://dotenvx.com/docs/install/) · [Quickstart](https://dotenvx.com/docs/quickstart/) · [Docs](https://dotenvx.com/docs/) · [Pricing](https://dotenvx.com/pricing/)
 
 [![downloads](https://img.shields.io/npm/dw/@dotenvx/dotenvx)](https://www.npmjs.com/package/@dotenvx/dotenvx)
 
