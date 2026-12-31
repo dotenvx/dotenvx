@@ -97,9 +97,22 @@ console.log(`Hello ${process.env.HELLO}`)
 Anyone with a private key can decrypt your secrets. Choose where yours live.
 
 * [**Keyring**](https://dotenvx.com/docs/custody/keyring/) – the default. macOS Keychain, Windows Credential Manager, or Linux Secret Service.
-* [**Armor ⛨**](https://dotenvx.com/armor/) – for software teams. Moves keys off your team's devices. $10/mo.
+* [**Armor ⛨**](https://dotenvx.com/armor/) – for software teams. Moves keys off your team's devices.
 * [**.env.keys**](https://dotenvx.com/docs/custody/env-keys/) – a file on your machine.
 * [**1Password**](https://dotenvx.com/docs/custody/1password/) and [**Bitwarden**](https://dotenvx.com/docs/custody/bitwarden/) – the password manager you already use. Needs a [custom build](https://dotenvx.com/docs/cli/custom/).
+
+&nbsp;
+
+## Pricing
+
+| Product | What it does | Price |
+| :-- | :-- | --: |
+| [**Dotenvx**](https://dotenvx.com/docs/install/) | Encrypts your .env files. Open source. | Free |
+| [**Pulse&nbsp;⎍**](https://dotenvx.com/pulse/) | Your last 30 days with Dotenvx, drawn as a pulse. | Free |
+| [**Custom&nbsp;⌬**](https://dotenvx.com/custom/) | Adds or removes features in your build. | 10¢/build |
+| [**Backup&nbsp;✛**](https://dotenvx.com/backup/) | An end-to-end encrypted copy of your private keys. | $1/mo |
+| [**Armor&nbsp;⛨**](https://dotenvx.com/armor/) | Guards your team's keys. Up to 9 people. | $10/mo |
+| [**Armor&nbsp;Heavy&nbsp;⛨**](https://dotenvx.com/armor/) | For teams of 10+. Adds human approval and remote decryption. | $100/mo |
 
 &nbsp;
 
