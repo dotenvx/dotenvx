@@ -110,7 +110,7 @@ Anyone with a private key can decrypt your secrets. Choose where yours live.
 
 | Product | What it does | Price |
 | :-- | :-- | --: |
-| [**Dotenvx**](https://dotenvx.com/docs/install/) | Encrypts your .env files. Open source. | Free |
+| [**Dotenvx**](https://dotenvx.com/docs/install/) | Encrypts your .env files. | Free |
 | [**Pulse&nbsp;⎍**](https://dotenvx.com/pulse/) | Your last 30 days with Dotenvx, drawn as a pulse. | Free |
 | [**Custom&nbsp;⌬**](https://dotenvx.com/custom/) | Adds or removes features in your build. | 10¢/build |
 | [**Backup&nbsp;✛**](https://dotenvx.com/backup/) | An end-to-end encrypted copy of your private keys. | $1/mo |
