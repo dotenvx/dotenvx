@@ -16,7 +16,7 @@ $ git commit -am "encrypted .env"
 $ dx run -- yourapp
 ```
 
-[![A plain .env, the same .env encrypted with Dotenvx, and the encrypted .env committed in a repo. Go ahead. Commit it.](https://dotenvx.com/assets/img/screenshots/home/1-commit-it.png)](https://dotenvx.com)
+<a href="https://dotenvx.com/assets/img/screenshots/home/dx.png"><img src="https://dotenvx.com/assets/img/screenshots/home/dx.png" alt="The dx command in a terminal, listing every Dotenvx command: run, get, set, encrypt, armor, backup, custom and more." width="440"></a>
 
 &nbsp;
 
@@ -130,6 +130,16 @@ Dotenvx uses Elliptic Curve Integrated Encryption Scheme (ECIES) to encrypt each
 Node 20 and up has its own `--env-file` flag, and it raises this error when the file is missing. Use `--file` (or `-f`) with Dotenvx instead. [More context](https://github.com/dotenvx/dotenvx/issues/131)
 
 </details>
+
+&nbsp;
+
+## Screenshots
+
+<a href="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif"><img src="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif" alt="A plain .env file being encrypted: line by line, each secret scrambles and turns into ciphertext." width="440"></a>
+
+<a href="https://dotenvx.com/assets/img/screenshots/home/editor.png"><img src="https://dotenvx.com/assets/img/screenshots/home/editor.png" alt="A project open in a text editor: an encrypted .env file on top and its Dotenv.toml below." width="440"></a>
+
+<a href="https://dotenvx.com/assets/img/screenshots/home/protect.png?v4"><img src="https://dotenvx.com/assets/img/screenshots/home/protect.png?v4" alt="dx protect in a terminal: git refuses to add a plaintext .env, dx encrypt fixes it and the commit goes through, then git refuses to add .env.keys." width="440"></a>
 
 &nbsp;
 
