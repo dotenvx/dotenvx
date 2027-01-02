@@ -20,7 +20,7 @@ function validateArtifact (archive, entry) {
 
 function checkPackage () {
   assert.deepEqual(pkg.dependencies || {}, {})
-  assert.equal(pkg.publishConfig.tag, 'next')
+  assert.equal(pkg.publishConfig.tag, pkg.version.includes('-rc') ? 'next' : 'latest')
   assert.deepEqual(Object.keys(pkg.optionalDependencies).sort(), Object.values(platforms).map(p => p.name).sort())
   for (const entry of Object.values(platforms)) assert.equal(pkg.optionalDependencies[entry.name], pkg.version)
   const directory = fs.mkdtempSync(path.join(os.tmpdir(), 'dotenvx-pack-check-'))

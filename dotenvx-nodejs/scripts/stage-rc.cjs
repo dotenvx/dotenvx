@@ -17,7 +17,7 @@ function stage ({ source, platformsDirectory, root = policy.sourceRoot, output, 
   pkg.version = incoming.version
   pkg.optionalDependencies = incoming.optionalDependencies
   pkg.files = policy.sdkFiles
-  pkg.publishConfig = policy.publishConfig
+  pkg.publishConfig = policy.publishConfigFor(pkg.version)
   pkg.repository = policy.repoInfo
   pkg.homepage = `https://github.com/${policy.repository}/tree/main/dotenvx-nodejs#readme`
   delete pkg.private
@@ -56,7 +56,7 @@ function stage ({ source, platformsDirectory, root = policy.sourceRoot, output, 
         for (const file of inspected.files.filter(file => file !== 'package.json')) {
           fs.writeFileSync(path.join(directory, file), execFileSync('tar', ['-xOf', archive, `package/${file}`], { maxBuffer: 128 * 1024 * 1024 }), { mode: 0o755 })
         }
-        const manifest = { ...inspected.pkg, publishConfig: policy.publishConfig, repository: policy.repoInfo }
+        const manifest = { ...inspected.pkg, publishConfig: policy.publishConfigFor(pkg.version), repository: policy.repoInfo }
         delete manifest.private
         fs.writeFileSync(path.join(directory, 'package.json'), JSON.stringify(manifest, null, 2) + '\n')
       }
