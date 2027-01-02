@@ -38,7 +38,7 @@ def require(condition, message):
 
 def release_manifest(package, version):
     require(package in PACKAGES, "Unknown package")
-    pattern = r"3\.0\.0-rc(?:0|[1-9][0-9]*)" if package == "nodejs" else r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
+    pattern = r"3\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)(?:-rc(?:0|[1-9][0-9]*))?" if package == "nodejs" else r"(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)\.(?:0|[1-9][0-9]*)"
     require(re.fullmatch(pattern, version), "Use an exact release version")
     tag = f"{package}-v{version}"
     endpoint = f"repos/dotenvx/dotenvx/contents/{PACKAGES[package]}/release.json?ref={tag}"
@@ -65,9 +65,10 @@ def verify_files(files, expected):
 def verify(package, data):
     version = data["version"]
     if package == "nodejs":
+        channel = "next" if "-rc" in version else "latest"
         # Nine independent read-only checks; no serial registry waits.
         with ThreadPoolExecutor(max_workers=9) as pool:
-            list(pool.map(lambda item: verify_npm(item[0], version, item[1]["integrity"], "next"), data["packages"].items()))
+            list(pool.map(lambda item: verify_npm(item[0], version, item[1]["integrity"], channel), data["packages"].items()))
     elif package == "next-env":
         verify_npm("@dotenvx/next-env", version, data["archive"]["integrity"], "latest")
     elif package in ("primitives", "rust"):
