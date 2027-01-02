@@ -2,7 +2,7 @@
 
 *Secure Dotenv*–from the creator of [dotenv](https://github.com/motdotla/dotenv).
 
-[Install](https://dotenvx.com/docs/install/) · [Quickstart](https://dotenvx.com/docs/quickstart/) · [Docs](https://dotenvx.com/docs/)
+[Install](https://dotenvx.com/docs/install/) · [Quickstart](https://dotenvx.com/docs/quickstart/) · [Docs](https://dotenvx.com/docs/) · [Pricing](https://dotenvx.com/pricing/)
 
 [![downloads](https://img.shields.io/npm/dw/@dotenvx/dotenvx)](https://www.npmjs.com/package/@dotenvx/dotenvx)
 
@@ -16,7 +16,7 @@ $ git commit -am "encrypted .env"
 $ dx run -- yourapp
 ```
 
-[![A plain .env, the same .env encrypted with Dotenvx, and the encrypted .env committed in a repo. Go ahead. Commit it.](https://dotenvx.com/assets/img/screenshots/home/1-commit-it.png)](https://dotenvx.com)
+<a href="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif"><img src="https://dotenvx.com/assets/img/screenshots/home/encrypt.gif" alt="A plain .env file being encrypted: line by line, each secret scrambles and turns into ciphertext." width="640"></a>
 
 &nbsp;
 
@@ -92,14 +92,30 @@ console.log(`Hello ${process.env.HELLO}`)
 
 &nbsp;
 
-## Your private keys
+## Custody
 
 Anyone with a private key can decrypt your secrets. Choose where yours live.
 
-* [**Keyring**](https://dotenvx.com/docs/custody/keyring/) – the default. macOS Keychain, Windows Credential Manager, or Linux Secret Service.
-* [**Armor ⛨**](https://dotenvx.com/armor/) – for software teams. Moves keys off your team's devices. $10/mo.
-* [**.env.keys**](https://dotenvx.com/docs/custody/env-keys/) – a file on your machine.
-* [**1Password**](https://dotenvx.com/docs/custody/1password/) and [**Bitwarden**](https://dotenvx.com/docs/custody/bitwarden/) – the password manager you already use. Needs a [custom build](https://dotenvx.com/docs/cli/custom/).
+| Custody | Where your private keys live |
+| :-- | :-- |
+| [**Keyring**](https://dotenvx.com/docs/custody/keyring/) | macOS Keychain, Windows Credential Manager, or Linux Secret Service. The default. |
+| [**Armor&nbsp;⛨**](https://dotenvx.com/docs/custody/armor/) | Off your team's devices. For software teams. |
+| [**1Password**](https://dotenvx.com/docs/custody/1password/) | Your 1Password vault. Needs a [custom build](https://dotenvx.com/docs/cli/custom/). |
+| [**Bitwarden**](https://dotenvx.com/docs/custody/bitwarden/) | Your Bitwarden vault. Needs a [custom build](https://dotenvx.com/docs/cli/custom/). |
+| [**.env.keys**](https://dotenvx.com/docs/custody/env-keys/) | A file on your machine. |
+
+&nbsp;
+
+## Pricing
+
+| Product | What it does | Price |
+| :-- | :-- | --: |
+| [**Dotenvx**](https://dotenvx.com/docs/install/) | Encrypts your .env files. | Free |
+| [**Pulse&nbsp;⎍**](https://dotenvx.com/pulse/) | Your last 30 days with Dotenvx, drawn as a pulse. | Free |
+| [**Custom&nbsp;⌬**](https://dotenvx.com/custom/) | Adds or removes features in your build. | 10¢/build |
+| [**Backup&nbsp;✛**](https://dotenvx.com/backup/) | An end-to-end encrypted copy of your private keys. | $1/mo |
+| [**Armor&nbsp;⛨**](https://dotenvx.com/armor/) | Guards your team's keys. Up to 9 people. | $10/mo |
+| [**Armor&nbsp;Heavy&nbsp;⛨**](https://dotenvx.com/armor/) | For teams of 10+. Adds human approval and remote decryption. | $100/mo |
 
 &nbsp;
 
@@ -130,6 +146,16 @@ Dotenvx uses Elliptic Curve Integrated Encryption Scheme (ECIES) to encrypt each
 Node 20 and up has its own `--env-file` flag, and it raises this error when the file is missing. Use `--file` (or `-f`) with Dotenvx instead. [More context](https://github.com/dotenvx/dotenvx/issues/131)
 
 </details>
+
+&nbsp;
+
+## Screenshots
+
+<a href="https://dotenvx.com/assets/img/screenshots/home/dx.png"><img src="https://dotenvx.com/assets/img/screenshots/home/dx.png" alt="The dx command in a terminal, listing every Dotenvx command: run, get, set, encrypt, armor, backup, custom and more." width="640"></a>
+
+<a href="https://dotenvx.com/assets/img/screenshots/home/editor.png"><img src="https://dotenvx.com/assets/img/screenshots/home/editor.png" alt="A project open in a text editor: an encrypted .env file on top and its Dotenv.toml below." width="640"></a>
+
+<a href="https://dotenvx.com/assets/img/screenshots/home/protect.png?v4"><img src="https://dotenvx.com/assets/img/screenshots/home/protect.png?v4" alt="dx protect in a terminal: git refuses to add a plaintext .env, dx encrypt fixes it and the commit goes through, then git refuses to add .env.keys." width="640"></a>
 
 &nbsp;
 
